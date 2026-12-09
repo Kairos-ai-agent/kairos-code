@@ -134,6 +134,34 @@ def test_temp_directory_cleanup_is_not_a_home_tree_wipe():
     assert check("rm -rf %TEMP%/kairos-scratch", cwd=WS).allowed
 
 
+def test_a_workspace_under_the_home_tree_still_allows_in_project_cleanup(
+        monkeypatch, tmp_path):
+    """CI checks the repo out under ``/home/<user>``, i.e. inside the home tree.
+
+    The home-tree rule protects personal files; it must not turn ordinary
+    in-project cleanup (``rm -rf ./build``) into a refusal on the POSIX layout
+    every developer and every CI runner uses.
+    """
+    fake_home = tmp_path / "home" / "runner"
+    workspace = fake_home / "work" / "proj"
+    (workspace / "build").mkdir(parents=True)
+    monkeypatch.setattr(
+        shell_guard.Path, "home", classmethod(lambda cls: fake_home))
+    # Keep the fake home out of the OS temp tree, or the temp-dir exemption
+    # would mask the very rule this test is about.
+    os_temp = tmp_path / "os-temp"
+    os_temp.mkdir()
+    monkeypatch.setattr(
+        shell_guard.tempfile, "gettempdir", lambda: str(os_temp))
+
+    assert shell_guard.check("rm -rf ./build", cwd=workspace).allowed
+    assert shell_guard.check("rm -rf build/cache", cwd=workspace).allowed
+    # The workspace itself, and personal files outside it, stay refused.
+    assert not shell_guard.check("rm -rf .", cwd=workspace).allowed
+    assert not shell_guard.check(
+        f"rm -rf {fake_home / 'Documents'}", cwd=workspace).allowed
+
+
 def test_home_tree_still_refused_while_temp_is_allowed():
     home = Path.home()
     assert not check(f"rm -rf {home}", cwd=WS).allowed

@@ -59,8 +59,14 @@ class FakeIcacls:
 
     @property
     def mutations(self) -> list[list[str]]:
-        """Calls that change state (anything with a /verb)."""
-        return [c for c in self.calls if any(a.startswith("/") for a in c)]
+        """Calls that change state (an icacls verb after the target path).
+
+        Only arguments *after* the first can be verbs: on POSIX the target
+        itself is an absolute path and starts with ``/``, which used to be
+        counted as a ``/verb`` and made every read look like a mutation.
+        """
+        return [c for c in self.calls
+                if any(a.startswith("/") for a in c[1:])]
 
 
 @pytest.fixture
@@ -191,16 +197,16 @@ def test_hardening_succeeds_once_the_acl_reads_clean(windows, monkeypatch):
     ("data S-1-5-11:(I)(F)\n", False),             # Authenticated Users
     ("data CORP\\alice:(OI)(CI)(F)\n", True),      # the owner is not "broad"
 ])
-def test_acl_is_restricted_reads_names_and_sids(acl, expected, monkeypatch):
+def test_acl_is_restricted_reads_names_and_sids(acl, expected, monkeypatch, tmp_path):
     monkeypatch.setattr(dda, "is_windows", lambda: True)
     monkeypatch.setattr(dda, "_run_icacls", lambda args, timeout=None: (0, acl))
-    assert dda.acl_is_restricted("data") is expected
+    assert dda.acl_is_restricted(tmp_path) is expected
 
 
-def test_an_unreadable_acl_is_not_reported_as_tight(monkeypatch):
+def test_an_unreadable_acl_is_not_reported_as_tight(monkeypatch, tmp_path):
     monkeypatch.setattr(dda, "is_windows", lambda: True)
     monkeypatch.setattr(dda, "_run_icacls", lambda args, timeout=None: (5, ""))
-    assert dda.acl_is_restricted("data") is False
+    assert dda.acl_is_restricted(tmp_path) is False
 
 
 def test_a_missing_directory_is_not_created(windows, monkeypatch):

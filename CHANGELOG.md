@@ -8,6 +8,11 @@ All notable changes to this project are documented here. The format follows
 
 ### Changed
 
+- **终端守卫：工作区位于受保护树内时，工作区内的删除不再被误拒。** POSIX 上工作区
+  通常落在 `$HOME` 下（CI runner 也把 checkout 放在 `/home/runner`），原规则把 `/home`
+  整棵树当保护区，`rm -rf ./build` 会被判成「删除家目录内容」。现在工作区子树放行，
+  工作区本身及其祖先仍拒绝，家目录其它位置（如 `~/Documents`）照旧拒绝。
+
 - **仓库面向公开开源整理。** 内部过程文档（轮次报告、评审迭代、模块索引、
   采纳路线图）移出发布树，只留在维护者本地 `docs/internal/`；公开文档与代码里的
   第三方产品名改为中性表述，插件格式适配模块更名为 `plugin_compat`（`.claude-plugin`

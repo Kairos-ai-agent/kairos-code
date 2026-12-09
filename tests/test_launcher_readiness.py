@@ -138,9 +138,11 @@ def test_webview2_detection_keys_off_the_nt_major_version(monkeypatch):
             self.major, self.minor = major, minor
 
     monkeypatch.setattr(lch.sys, "platform", "win32")
-    monkeypatch.setattr(lch.sys, "getwindowsversion", lambda: WinVer(6, 3))
+    monkeypatch.setattr(lch.sys, "getwindowsversion", lambda: WinVer(6, 3),
+                        raising=False)
     assert lch._is_webview2_era_os() is False, "2012 R2 must skip the WebView2 shell"
-    monkeypatch.setattr(lch.sys, "getwindowsversion", lambda: WinVer(10, 0))
+    monkeypatch.setattr(lch.sys, "getwindowsversion", lambda: WinVer(10, 0),
+                        raising=False)
     assert lch._is_webview2_era_os() is True, "Server 2016+ can use WebView2"
 
 
@@ -149,7 +151,8 @@ def test_legacy_os_shows_a_notice_instead_of_ie_white_screen(monkeypatch, tmp_pa
     _health_answers_immediately(monkeypatch, tmp_path)
     monkeypatch.setattr(lch.sys, "platform", "win32")
     monkeypatch.setattr(lch.sys, "getwindowsversion",
-                        lambda: type("V", (), {"major": 6, "minor": 3})())
+                        lambda: type("V", (), {"major": 6, "minor": 3})(),
+                        raising=False)
     monkeypatch.setattr(lch, "_open_app_window", lambda url, browser_path=None: False)
     opened = []
     monkeypatch.setattr(webbrowser, "open", lambda u: opened.append(u) or True)

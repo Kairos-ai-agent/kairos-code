@@ -99,6 +99,14 @@ jobs:
           python -m pip install --upgrade pip
           pip install -e ".[dev]"
 
+      - name: "CJK font (the PDF tests embed a real one)"
+        # The generator refuses to write a CJK document as "?" placeholders
+        # rather than emit a broken PDF, so the runner needs a CJK font the
+        # same way a desktop does.
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq fonts-noto-cjk
+
       - name: "Run shard ${{ matrix.shard }} of 6"
         # One file at a time with a bound on each (scripts/ci_shard.sh). A module
         # that blocks during import or collection is invisible to pytest's

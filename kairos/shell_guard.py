@@ -406,13 +406,32 @@ def _join(cwd_text: str, text: str) -> str:
     return _norm(cwd_text.rstrip("/") + "/" + text)
 
 
-def _literal_reason(posix_text: str) -> str:
+def _text_under_workspace(joined: str, origin: Optional[Path]) -> bool:
+    """True when ``joined`` is strictly inside ``origin`` (text comparison).
+
+    Textual on purpose: it has to answer before the path is resolved, because
+    the refusal it bypasses (a protected tree such as ``/home``) is itself a
+    textual check on the path as written.
+    """
+    if origin is None:
+        return False
+    base = str(origin).replace("\\", "/").rstrip("/").lower()
+    target = joined.replace("\\", "/").rstrip("/").lower()
+    return bool(base) and target != base and target.startswith(base + "/")
+
+
+def _literal_reason(posix_text: str, origin: Optional[Path] = None) -> str:
     """Refuse devices and system roots *as written* (host-independent)."""
     text = posix_text.replace("\\", "/")
     if _RAW_DEVICE_RE.match(text):
         return f"{text} is a raw device"
     if text == "/":
         return f"{text} is the filesystem root"
+    # A path inside the workspace is ordinary work even when the tree it sits
+    # in is protected *as a whole* — a checkout under ``/home/...`` is the
+    # normal POSIX layout, and where CI runners put it.
+    if _text_under_workspace(text, origin):
+        return ""
     for root in _POSIX_ROOTS:
         if text == root or text.startswith(root + "/"):
             return f"{text} is inside the protected tree {root}"
@@ -454,6 +473,13 @@ def _protected_reason(path: Path, cwd: Optional[Path],
     for base in (cwd, origin):
         if base is not None and _is_ancestor(path, base):
             return f"{path} is the workspace {base} or one of its ancestors"
+    # Strictly inside the workspace: that is where the agent is supposed to
+    # work. The workspace root and its ancestors were refused just above, so
+    # ``rm -rf build`` is allowed while ``rm -rf .`` is not. Needed because a
+    # POSIX checkout normally lives under ``$HOME`` (CI runners put it there),
+    # where the home-tree rule would otherwise refuse every in-project delete.
+    if origin is not None and path != origin and _is_under(path, origin):
+        return ""
     # The OS temp directory is *made* for deletion; living under the home tree
     # must not turn ordinary scratch cleanup into a refusal. Checked after the
     # workspace rule so a workspace inside /tmp stays protected.
@@ -480,7 +506,7 @@ def _target_denial(token: str, cwd_text: str, cwd_path: Optional[Path],
     joined = _join(cwd_text, text)
     if not joined:
         return "the working directory is unknown, so this target cannot be proven"
-    literal = _literal_reason(joined)
+    literal = _literal_reason(joined, origin)
     if literal:
         return literal
     try:

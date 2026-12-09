@@ -29,6 +29,17 @@ import re
 import sys
 from collections.abc import Iterable
 from pathlib import Path
+from typing import TypedDict
+
+
+class ScanResult(TypedDict):
+    """What ``scan`` returns: counts and the hits, never the secret itself."""
+
+    artifact: str
+    bytes: int
+    archive_entries: int
+    local_values_checked: int
+    hits: list[dict[str, str]]
 
 # Shapes worth refusing. Deliberately conservative: every one of these is long
 # and structured enough that a false positive means someone typed a real-looking
@@ -48,6 +59,15 @@ SHAPES: list[tuple[str, re.Pattern[bytes]]] = [
 
 # Local paths that must never be inside a published artefact.
 FORBIDDEN_ENTRIES = ("data/settings.json", "/data/settings.json", "\\data\\settings.json")
+
+#: Compiled machine code. A shape match inside one of these is a coincidence in
+#: a symbol table, not a credential: the first public release failed on
+#: ``ghs_setCallbackP5HighsSt8functionIFviRKNSt7__cxx1112basic_string…`` — an
+#: Itanium C++ mangled name from HiGHS whose ``ghs_`` prefix reads as a GitHub
+#: token — and on a HuggingFace-shaped run in ``model2vec_rs.abi3.so``. Both are
+#: compiler output. A credential is text someone wrote down, so it lives in the
+#: ``.pyc`` / ``.json`` / asset entries, which are still checked byte for byte.
+NATIVE_SUFFIXES = (".so", ".pyd", ".dll", ".dylib", ".dll.a", ".abi3.so")
 
 SETTINGS_CANDIDATES = (
     Path(os.environ.get("LOCALAPPDATA", "")) / "kairos-code" / "data" / "settings.json",
@@ -136,17 +156,17 @@ def _entries(path: Path) -> Iterable[tuple[str, bytes]]:
         return
 
 
-def scan(path: Path, local_values: list[bytes] | None = None) -> dict[str, object]:
+def scan(path: Path, local_values: list[bytes] | None = None) -> ScanResult:
     if local_values is None:
         local_values = _local_secret_values()
 
-    hits: list[dict[str, object]] = []
+    hits: list[dict[str, str]] = []
     scanned_entries = 0
     raw = path.read_bytes()
     blob = raw
 
-    def check(where: str, payload: bytes) -> None:
-        for label, pattern in SHAPES:
+    def check(where: str, payload: bytes, shapes: bool = True) -> None:
+        for label, pattern in (SHAPES if shapes else ()):
             for match in pattern.finditer(payload):
                 body = match.group(0)
                 # Private-key headers are structural, not random text.
@@ -167,11 +187,30 @@ def scan(path: Path, local_values: list[bytes] | None = None) -> dict[str, objec
         if any(fragment in name for fragment in FORBIDDEN_ENTRIES):
             hits.append({"class": "bundled data/settings.json",
                          "where": "archive:" + name, "kind": "entry"})
-        check("archive:" + name, payload)
+        # Machine code keeps the value check (a real key baked into a .so is a
+        # leak however it got there) but drops the shape check, which cannot
+        # tell a symbol name from a token.
+        check("archive:" + name, payload,
+              shapes=not name.lower().endswith(NATIVE_SUFFIXES))
 
     # The raw pass is what makes this a gate rather than a sampler: it sees the
-    # bootloader, the appended archive, and everything the reader above skipped.
-    check("raw", blob)
+    # bootloader, the appended archive, and everything the reader skipped.
+    #
+    # Shapes are only re-checked here when the archive was unreadable. In a
+    # PyInstaller build every text asset is an entry above, so the raw bytes are
+    # the bootloader plus machine code — the one place a shape match is
+    # guaranteed to be noise (it is why scipy's C++ symbols turned the first
+    # release red). Values and private-key headers still apply everywhere.
+    check("raw", blob, shapes=scanned_entries == 0)
+
+    # One leak, one line. An archive entry is also part of the raw bytes, so a
+    # value found inside a stored member is reported twice; collapsing by
+    # (class, kind) keeps "2 suspected secrets" meaning two problems rather than
+    # two sightings of one.
+    unique: dict[tuple[str, str], dict[str, str]] = {}
+    for hit in hits:
+        unique.setdefault((hit["class"], hit["kind"]), hit)
+    hits = list(unique.values())
 
     return {
         "artifact": str(path),
@@ -195,14 +234,14 @@ def report(path: Path, json_out: bool = False,
     if json_out:
         print(json.dumps(result, indent=2, ensure_ascii=False))
 
-    hits = result["hits"]  # type: ignore[assignment]
+    hits = result["hits"]
     if not hits:
         print("[secrets] %d bytes, %d archive entries, no credential shapes, "
               "no bundled settings" % (result["bytes"], result["archive_entries"]))
         return 0
 
     print("FAIL: %d suspected secret(s) inside %s" % (len(hits), path), file=sys.stderr)
-    for hit in hits:  # type: ignore[union-attr]
+    for hit in hits:
         print("  - %s in %s (%s)" % (hit["class"], hit["where"], hit["kind"]),
               file=sys.stderr)
     print("  A published artefact carries no credentials. Nothing was printed "

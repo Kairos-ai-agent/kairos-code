@@ -155,6 +155,49 @@ def test_any_container_is_scanned_as_raw_bytes(tmp_path, name):
 
     assert [h["where"] for h in scanner.scan(art, local_values=[])["hits"]] == ["raw"]
 
+
+# ---------------------------------------------------------------------------
+# where a secret can and cannot hide
+# ---------------------------------------------------------------------------
+
+#: A real Itanium C++ mangled name from scipy's HiGHS bindings. Its ``ghs_``
+#: prefix plus 30+ mixed-case alphanumerics matched the GitHub token shape and
+#: turned the first public release red on all three platforms.
+MANGLED = b"ghs_setCallbackP5HighsSt8functionIFviRKNSt7__cxx1112basic_stringICE"
+
+
+def test_a_symbol_name_in_machine_code_is_not_a_secret(tmp_path):
+    art = tmp_path / "build.zip"
+    body = b"\x00\x00@!\x05\xd6\x01\x00\x00\x00*Z17hi" + MANGLED + b"\x00\x11\x22"
+    with zipfile.ZipFile(art, "w", zipfile.ZIP_STORED) as zf:
+        zf.writestr("scipy/optimize/_highspy/_core.cp311-win_amd64.pyd", body)
+
+    assert scanner.scan(art, local_values=[])["hits"] == []
+
+
+def test_the_same_bytes_in_text_are_still_refused(tmp_path):
+    """The rule is the carrier, not the characters: text is where a key lives."""
+    art = tmp_path / "build.zip"
+    with zipfile.ZipFile(art, "w", zipfile.ZIP_STORED) as zf:
+        zf.writestr("scipy/optimize/_highspy/_core.pyd", MANGLED)
+        zf.writestr("app/notes.txt", MANGLED)
+
+    assert [h["where"] for h in scanner.scan(art, local_values=[])["hits"]] == [
+        "archive:app/notes.txt"
+    ]
+
+
+def test_a_value_baked_into_machine_code_is_still_refused(tmp_path):
+    """Dropping the shape check must not drop the value check with it."""
+    secret = b"9f3c1a7e5b2d4c8f"
+    art = tmp_path / "build.zip"
+    with zipfile.ZipFile(art, "w", zipfile.ZIP_STORED) as zf:
+        zf.writestr("native/_core.pyd", b"\x00\x01" + secret + b"\x02")
+
+    hits = scanner.scan(art, local_values=[secret])["hits"]
+    assert [h["kind"] for h in hits] == ["value"]
+
+
 # ---------------------------------------------------------------------------
 # the wiring: a scanner nobody calls is decoration
 # ---------------------------------------------------------------------------

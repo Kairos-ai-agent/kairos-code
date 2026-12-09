@@ -138,7 +138,7 @@ kairos = "kairos.cli:main"
 Homepage = "https://github.com/Kairos-ai-agent/kairos-code"
 Repository = "https://github.com/Kairos-ai-agent/kairos-code"
 Issues = "https://github.com/Kairos-ai-agent/kairos-code/issues"
-Changelog = "https://github.com/Kairos-ai-agent/kairos-code/blob/master/CHANGELOG.md"
+Changelog = "https://github.com/Kairos-ai-agent/kairos-code/blob/main/CHANGELOG.md"
 
 [tool.hatch.build.targets.wheel]
 packages = ["kairos", "api"]

@@ -1,0 +1,30 @@
+{
+  "appearance.tab": {
+    "zh": "外观",
+    "en": "Appearance"
+  },
+  "appearance.hint": {
+    "zh": "五套房间，同一块玻璃。材质不变，只换房间里的光。点一下立即生效，并记在本机。",
+    "en": "Five rooms, one sheet of glass. The material stays; only the light in the room changes. Applies immediately and is remembered on this device."
+  },
+  "appearance.neutral": {
+    "zh": "中性",
+    "en": "Neutral"
+  },
+  "appearance.leaningMale": {
+    "zh": "偏男",
+    "en": "Leans male"
+  },
+  "appearance.leaningFemale": {
+    "zh": "偏女",
+    "en": "Leans female"
+  },
+  "appearance.modeNote": {
+    "zh": "明暗跟随系统设置：系统切到深色，同一套配色会自动换成它的夜色版本。",
+    "en": "Light and dark follow the system: switch the OS to dark and this palette swaps to its own night version."
+  },
+  "appearance.heritageHeading": {
+    "zh": "Apple 传承",
+    "en": "Heritage eras"
+  }
+}

@@ -1,0 +1,82 @@
+{
+  "glass.dock.modules": {
+    "zh": "模块导航",
+    "en": "Modules"
+  },
+  "dashboard.subtitle": {
+    "zh": "点开任一模块，就在原位放大；底部缩略条切换，Esc 收回。",
+    "en": "Open a module to expand it where it stands. Switch from the dock, Esc to collapse."
+  },
+  "dashboard.overview": {
+    "zh": "概览",
+    "en": "Overview"
+  },
+  "dashboard.openProject": {
+    "zh": "打开",
+    "en": "Open"
+  },
+  "dashboard.noProjects": {
+    "zh": "还没有项目",
+    "en": "No projects yet"
+  },
+  "dashboard.noAgents": {
+    "zh": "还没有 Agent",
+    "en": "No agents yet"
+  },
+  "dashboard.noMessages": {
+    "zh": "还没有消息",
+    "en": "No messages yet"
+  },
+  "market.categories": {
+    "zh": "技能分类",
+    "en": "Skill categories"
+  },
+  "cmd.aria": {
+    "zh": "命令面板",
+    "en": "Command palette"
+  },
+  "cmd.placeholder": {
+    "zh": "搜索页面、项目或操作…",
+    "en": "Search pages, projects or actions..."
+  },
+  "cmd.empty": {
+    "zh": "没有匹配项",
+    "en": "No matches"
+  },
+  "cmd.group.pages": {
+    "zh": "页面",
+    "en": "Pages"
+  },
+  "cmd.group.projects": {
+    "zh": "项目",
+    "en": "Projects"
+  },
+  "cmd.group.actions": {
+    "zh": "操作",
+    "en": "Actions"
+  },
+  "cmd.action.skills": {
+    "zh": "搜索技能…",
+    "en": "Search skills..."
+  },
+  "cmd.action.settings": {
+    "zh": "打开设置",
+    "en": "Open settings"
+  },
+  "cmd.foot.move": {
+    "zh": "移动",
+    "en": "to move"
+  },
+  "cmd.foot.open": {
+    "zh": "打开",
+    "en": "to open"
+  },
+  "cmd.hint": {
+    "zh": "搜索",
+    "en": "Search"
+  },
+  "cmd.open": {
+    "zh": "打开命令面板（⌘K）",
+    "en": "Open command palette (⌘K)"
+  }
+}

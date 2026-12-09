@@ -1,0 +1,454 @@
+{
+  "shell.brandName": {
+    "zh": "Kairos Code",
+    "en": "Kairos Code"
+  },
+  "shell.appLayout.toggleSidebar": {
+    "zh": "切换侧边栏",
+    "en": "Toggle sidebar"
+  },
+  "shell.appLayout.showWorkbench": {
+    "zh": "显示工作台",
+    "en": "Show workbench"
+  },
+  "shell.newChat.newChat": {
+    "zh": "新建对话",
+    "en": "New chat"
+  },
+  "shell.newChat.untitled": {
+    "zh": "未命名",
+    "en": "Untitled"
+  },
+  "shell.newChat.defaultDescription": {
+    "zh": "由“新建对话”按钮创建；输入内容后可重命名。",
+    "en": "Created by New chat button; rename after typing."
+  },
+  "shell.newChat.failedToStart": {
+    "zh": "新建对话失败：{detail}",
+    "en": "Failed to start new chat: {detail}"
+  },
+  "shell.newChat.pickExistingFolder": {
+    "zh": "选择已有文件夹…",
+    "en": "Pick existing folder…"
+  },
+  "shell.newChat.moreOptions": {
+    "zh": "更多新建对话选项",
+    "en": "More new-chat options"
+  },
+  "shell.newChat.options": {
+    "zh": "新建对话选项",
+    "en": "New chat options"
+  },
+  "shell.sidebar.today": {
+    "zh": "今天",
+    "en": "Today"
+  },
+  "shell.sidebar.tools": {
+    "zh": "工具",
+    "en": "Tools"
+  },
+  "shell.sidebar.settingsTooltip": {
+    "zh": "设置（LLM、语音、MCP 等）",
+    "en": "Settings (LLM, voice, MCP, ...)"
+  },
+  "shell.sidebar.switchToLight": {
+    "zh": "切换到浅色模式",
+    "en": "Switch to light"
+  },
+  "shell.sidebar.switchToDark": {
+    "zh": "切换到深色模式",
+    "en": "Switch to dark"
+  },
+  "shell.sidebar.light": {
+    "zh": "浅色",
+    "en": "Light"
+  },
+  "shell.sidebar.dark": {
+    "zh": "深色",
+    "en": "Dark"
+  },
+  "shell.sidebar.menu": {
+    "zh": "菜单",
+    "en": "Menu"
+  },
+  "shell.sidebar.appearanceDesign": {
+    "zh": "风格",
+    "en": "Design"
+  },
+  "shell.sidebar.appearanceMode": {
+    "zh": "模式",
+    "en": "Mode"
+  },
+  "shell.sidebar.design.minimal": {
+    "zh": "极简",
+    "en": "Minimal"
+  },
+  "shell.sidebar.design.graphite": {
+    "zh": "石墨",
+    "en": "Graphite"
+  },
+  "shell.sidebar.design.indigo": {
+    "zh": "靛蓝",
+    "en": "Indigo"
+  },
+  "shell.sidebar.showAll": {
+    "zh": "显示全部（{n}）",
+    "en": "Show all ({n})"
+  },
+  "shell.sidebar.showLess": {
+    "zh": "收起",
+    "en": "Show less"
+  },
+  "shell.sidebar.sessions": {
+    "zh": "会话",
+    "en": "Sessions"
+  },
+  "shell.sidebar.noSessions": {
+    "zh": "还没有会话——在下方开始新的循环。",
+    "en": "No sessions yet — start a new loop below."
+  },
+  "shell.sidebar.addFolderToStart": {
+    "zh": "从顶部栏添加文件夹，创建你的第一个项目。",
+    "en": "Add a folder from the top bar to start your first project."
+  },
+  "shell.sidebar.projectDeleted": {
+    "zh": "已删除“{name}”",
+    "en": "Deleted \"{name}\""
+  },
+  "shell.sidebar.deleteFailed": {
+    "zh": "删除项目失败",
+    "en": "Failed to delete project"
+  },
+  "shell.sidebar.deleteProjectTitle": {
+    "zh": "删除“{name}”？",
+    "en": "Delete \"{name}\"?"
+  },
+  "shell.sidebar.deleteProjectDescription": {
+    "zh": "将删除该项目及其全部会话。",
+    "en": "This removes the project and all its sessions."
+  },
+  "shell.sidebar.deleteProjectAria": {
+    "zh": "删除项目 {name}",
+    "en": "Delete project {name}"
+  },
+  "shell.sidebar.renameHint": {
+    "zh": "双击可重命名",
+    "en": "Double-click to rename"
+  },
+  "shell.sidebar.renameFailed": {
+    "zh": "重命名失败",
+    "en": "Rename failed"
+  },
+  "shell.sidebar.pinProject": {
+    "zh": "置顶项目",
+    "en": "Pin project"
+  },
+  "shell.sidebar.unpinProject": {
+    "zh": "取消置顶",
+    "en": "Unpin project"
+  },
+  "shell.sidebar.sessionStarting": {
+    "zh": "启动中…",
+    "en": "Starting…"
+  },
+  "shell.sidebar.sessionEmpty": {
+    "zh": "空会话",
+    "en": "Empty session"
+  },
+  "shell.sidebar.sessionLoopRound": {
+    "zh": "循环 · {n} 轮",
+    "en": "Loop · {n} round"
+  },
+  "shell.sidebar.sessionLoopRounds": {
+    "zh": "循环 · {n} 轮",
+    "en": "Loop · {n} rounds"
+  },
+  "shell.sidebar.roundScore": {
+    "zh": "R{round} · 得分 {score}",
+    "en": "R{round} · score {score}"
+  },
+  "shell.sidebar.groupYesterday": {
+    "zh": "昨天",
+    "en": "Yesterday"
+  },
+  "shell.sidebar.groupPrevious7Days": {
+    "zh": "过去 7 天",
+    "en": "Previous 7 days"
+  },
+  "shell.sidebar.groupOlder": {
+    "zh": "更早",
+    "en": "Older"
+  },
+  "shell.taskTracker.title": {
+    "zh": "任务跟踪",
+    "en": "Task tracker"
+  },
+  "shell.taskTracker.rejected": {
+    "zh": "未通过",
+    "en": "Rejected"
+  },
+  "shell.taskTracker.loadFailed": {
+    "zh": "加载任务失败",
+    "en": "failed to load tasks"
+  },
+  "shell.taskTracker.pickProject": {
+    "zh": "选择一个项目以跟踪任务",
+    "en": "Pick a project to track tasks"
+  },
+  "shell.taskTracker.doneCount": {
+    "zh": "✓ {n} 已完成",
+    "en": "✓ {n} done"
+  },
+  "shell.taskTracker.runningCount": {
+    "zh": "⟳ {n} 运行中",
+    "en": "⟳ {n} running"
+  },
+  "shell.taskTracker.pendingCount": {
+    "zh": "○ {n} 等待中",
+    "en": "○ {n} pending"
+  },
+  "shell.taskTracker.rejectedCount": {
+    "zh": "↻ {n} 未通过",
+    "en": "↻ {n} rejected"
+  },
+  "shell.taskTracker.failedCount": {
+    "zh": "✗ {n} 失败",
+    "en": "✗ {n} failed"
+  },
+  "shell.taskTracker.sourceRounds": {
+    "zh": " · 轮次",
+    "en": " · rounds"
+  },
+  "shell.taskTracker.sourcePlan": {
+    "zh": " · 计划",
+    "en": " · plan"
+  },
+  "shell.taskTracker.noTasks": {
+    "zh": "暂无任务",
+    "en": "No tasks yet"
+  },
+  "shell.sidebar.design.swiss": {
+    "zh": "国际主义",
+    "en": "Swiss International"
+  },
+  "shell.sidebar.design.brutal": {
+    "zh": "新粗野主义",
+    "en": "Neo-Brutalism"
+  },
+  "shell.sidebar.design.bauhaus": {
+    "zh": "包豪斯几何",
+    "en": "Bauhaus Geometric"
+  },
+  "shell.sidebar.design.terminal": {
+    "zh": "终端单色",
+    "en": "Terminal Monochrome"
+  },
+  "shell.sidebar.design.editorial": {
+    "zh": "墨与纸",
+    "en": "Ink & Paper Editorial"
+  },
+  "shell.sidebar.design.radical": {
+    "zh": "激进极简",
+    "en": "Radical Minimal"
+  },
+  "shell.sidebar.design.mocha": {
+    "zh": "柔和暗紫",
+    "en": "Catppuccin Mocha"
+  },
+  "shell.sidebar.design.dracula": {
+    "zh": "德古拉",
+    "en": "Dracula"
+  },
+  "shell.sidebar.design.nord": {
+    "zh": "北欧霜蓝",
+    "en": "Nord Frost"
+  },
+  "shell.sidebar.design.tokyo": {
+    "zh": "东京夜",
+    "en": "Tokyo Night"
+  },
+  "shell.sidebar.design.onedark": {
+    "zh": "原子暗色",
+    "en": "One Dark Pro"
+  },
+  "shell.sidebar.design.oled": {
+    "zh": "纯黑单绿",
+    "en": "Vantablack OLED"
+  },
+  "shell.sidebar.design.carbon": {
+    "zh": "碳纤维琥珀",
+    "en": "Carbon Fiber"
+  },
+  "shell.sidebar.design.gruvbox": {
+    "zh": "暖棕复古",
+    "en": "Gruvbox Warm"
+  },
+  "shell.sidebar.design.luxury": {
+    "zh": "编辑式奢华",
+    "en": "Editorial Luxury"
+  },
+  "shell.sidebar.design.deco": {
+    "zh": "装饰艺术黑金",
+    "en": "Art Deco Noir"
+  },
+  "shell.sidebar.design.wabi": {
+    "zh": "侘寂",
+    "en": "Wabi-sabi"
+  },
+  "shell.sidebar.design.finance": {
+    "zh": "瑞士金融",
+    "en": "Swiss Financial"
+  },
+  "shell.sidebar.design.espresso": {
+    "zh": "暖浓缩",
+    "en": "Warm Espresso"
+  },
+  "shell.sidebar.design.structural": {
+    "zh": "软结构主义",
+    "en": "Soft Structuralism"
+  },
+  "shell.sidebar.design.crt": {
+    "zh": "琥珀显像管",
+    "en": "Retro CRT Amber"
+  },
+  "shell.sidebar.design.pixel": {
+    "zh": "像素游戏",
+    "en": "8-bit Pixel"
+  },
+  "shell.sidebar.design.seventies": {
+    "zh": "七十年代丰收",
+    "en": "70s Harvest"
+  },
+  "shell.sidebar.design.y2k": {
+    "zh": "千禧铬金属",
+    "en": "Y2K Chrome"
+  },
+  "shell.sidebar.design.vapor": {
+    "zh": "蒸汽波",
+    "en": "Vaporwave"
+  },
+  "shell.sidebar.design.memphis": {
+    "zh": "孟菲斯",
+    "en": "Memphis Pop"
+  },
+  "shell.sidebar.design.blueprint": {
+    "zh": "复古蓝图",
+    "en": "Vintage Blueprint"
+  },
+  "shell.sidebar.design.letterpress": {
+    "zh": "凸版套印",
+    "en": "Letterpress"
+  },
+  "shell.sidebar.design.pastel": {
+    "zh": "马卡龙",
+    "en": "Soft Pastel"
+  },
+  "shell.sidebar.design.scandinavian": {
+    "zh": "北欧空气感",
+    "en": "Scandinavian Airy"
+  },
+  "shell.sidebar.design.neu": {
+    "zh": "新拟态",
+    "en": "Neumorphism"
+  },
+  "shell.sidebar.design.clay": {
+    "zh": "黏土拟态",
+    "en": "Claymorphism"
+  },
+  "shell.sidebar.design.frosted": {
+    "zh": "克制毛玻璃",
+    "en": "Frosted Glass"
+  },
+  "shell.sidebar.design.lavender": {
+    "zh": "薰衣草薄雾",
+    "en": "Lavender Mist"
+  },
+  "shell.sidebar.design.tufte": {
+    "zh": "极致数据墨水",
+    "en": "Data-Ink Tufte"
+  },
+  "shell.sidebar.design.hud": {
+    "zh": "军用抬头显示",
+    "en": "HUD Military"
+  },
+  "shell.sidebar.design.cyber": {
+    "zh": "赛博细网格",
+    "en": "Cyber Grid"
+  },
+  "shell.sidebar.design.techdraw": {
+    "zh": "工程制图",
+    "en": "Blueprint Technical"
+  },
+  "shell.sidebar.design.lab": {
+    "zh": "仪器面板",
+    "en": "Lab Instrument"
+  },
+  "shell.sidebar.design.circuit": {
+    "zh": "电路板",
+    "en": "Circuit Board"
+  },
+  "shell.sidebar.design.quant": {
+    "zh": "量化终端",
+    "en": "Quant Terminal"
+  },
+  "shell.sidebar.design.magazine": {
+    "zh": "杂志大衬线",
+    "en": "Magazine Serif"
+  },
+  "shell.sidebar.design.newspaper": {
+    "zh": "报纸密排",
+    "en": "Newspaper Grid"
+  },
+  "shell.sidebar.design.zine": {
+    "zh": "手工复印志",
+    "en": "Zine Punk"
+  },
+  "shell.sidebar.design.swissposter": {
+    "zh": "瑞士海报",
+    "en": "Swiss Poster"
+  },
+  "shell.sidebar.design.terracotta": {
+    "zh": "陶土大地",
+    "en": "Terracotta Earth"
+  },
+  "shell.sidebar.design.botanical": {
+    "zh": "植物鼠尾草",
+    "en": "Botanical Sage"
+  },
+  "shell.sidebar.design.ocean": {
+    "zh": "深海",
+    "en": "Ocean Deep"
+  },
+  "shell.sidebar.design.inkcn": {
+    "zh": "中式水墨",
+    "en": "Chinese Ink Wash"
+  },
+  "shell.sidebar.design.japan": {
+    "zh": "极简和风",
+    "en": "Japanese Minimal"
+  },
+  "shell.sidebar.background": {
+    "zh": "背景",
+    "en": "Background"
+  },
+  "shell.sidebar.backgroundClear": {
+    "zh": "清除",
+    "en": "Clear"
+  },
+  "shell.sidebar.backgroundHint": {
+    "zh": "点击或拖拽图片到此处",
+    "en": "Click or drag an image here"
+  },
+  "shell.sidebar.backgroundBusy": {
+    "zh": "处理中…",
+    "en": "Processing…"
+  },
+  "shell.sidebar.backgroundOpacity": {
+    "zh": "透明度",
+    "en": "Opacity"
+  },
+  "shell.sidebar.backgroundError": {
+    "zh": "图片读取失败，请换一张",
+    "en": "Could not read the image, try another"
+  }
+}

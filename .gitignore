@@ -1,0 +1,146 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+.venv/
+*.egg
+
+# Node
+web/node_modules/
+web/dist/
+
+# Data
+workspace/
+data/
+# ...but tests/data/ is repository content, not runtime output. A baseline a
+# test reads has to be committed, or the test passes locally and fails on CI —
+# which is exactly how this exception came to be written.
+!tests/data/
+!tests/data/**
+*.db
+
+# Environment
+.env
+.env.local
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Secrets
+# Anchored to the repo root on purpose: an unanchored `settings.json` also
+# matched web/src/i18n/parts/settings.json (a source-of-truth i18n fragment),
+# which silently kept 298 translation keys out of the repository — every clean
+# clone then failed `merge_i18n.py --strict` with "stale" keys.
+/settings.json
+/data/settings.json
+
+# --- repo hygiene: scratch, build output and unrelated tool state ---
+_dsh_extract/
+_dsh_pkg/
+build/
+.loop_tmp/
+.agn_tmp/
+.merkle-snapshot.json
+.kairos/
+logs/
+_api_test_workspace/
+project1/
+123/
+.codeartsdoer/
+
+# CDP screenshot probes and the PNGs they write. They need a running dev
+# server plus a local Chrome, so they are personal tooling, not shipped
+# source: archived under scripts/probes/ and kept out of the tree. Run them
+# from the repo root (`node scripts/probes/_dock_probe.mjs <palette> <mode>`);
+# their output path (`_shots/...`) is cwd-relative.
+scripts/probes/
+_shots/
+# Any new root-level `_*.mjs` probe, so the next one does not need a rule.
+/_*.mjs
+
+# --- tool caches ---
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# --- frontend build output ---
+web/dist/
+# `vite build` empties web/dist before writing, which trips the bulk-delete
+# guard; the workaround is to move the old tree aside first. Keep those
+# throwaway copies out of `git status`.
+web/dist.bak*/
+web/dist.old/
+web/node_modules/
+
+# --- never again: third-party packages / archives the loop's auto-commit swept in ---
+# An early Kairos loop ran with the repo root as its work_dir and its checkpoint
+# commit picked up a 640 MB third-party archive (_codex56.rar) plus an extracted
+# third-party product dump (_leila_extract/). Both are gone from history now;
+# these rules keep them (and anything like them) out.
+_*_extract/
+_leila_extract/
+_extract_*.py
+_extract_*.mjs
+_check_extract.py
+*.rar
+*.7z
+*.iso
+
+# Local build outputs (numbered/release dirs exist because a running dist/ exe locks its file)
+/dist*/
+# Git worktrees the loop creates for the Coder/Reviewer during a run
+/.kairos-worktrees/
+
+# The demo writes its report into the working directory; it is an output, not
+# source. One was committed by accident once.
+gate-report-*.html
+
+# Editor scratch directories left behind by the editor
+*.tmpdir/
+
+# Written by scripts/im_connector_sim.py pair: a live account secret,
+# deliberately kept out of the tree.
+.im-connector-secret.json
+
+# The WeChat connector is local-only, on purpose. It injects into one
+# specific desktop client build and carries that client's login state, so
+# neither it nor the secret file it writes belongs in the public tree.
+# (tests/test_wechat_connector.py skips when it is absent.)
+connectors/
+
+# Test-run report written by run_tests.bat (the agent reads it; not committed)
+_pytest_report.txt
+
+# pytest basetemp used when a run is told to keep its scratch dirs
+# (`--basetemp=.pytest-tmp`). Holds per-run data dirs, never source.
+.pytest-tmp/
+
+# App runtime scratch (per-project runs/ dir written during turns)
+runs/
+
+# --- WorkBuddy agent session state (tool metadata, not source) -------------
+# These two dirs hold chat/session memory written by the WorkBuddy agent while
+# working in this tree. They are not part of the Kairos Code source baseline
+# and may contain private discussion, so keep them out of the git baseline.
+# Added 2026-10-30 during D1 (Kairos Agent OS V2 migration baseline setup).
+.workbuddy/
+.workbuddy-ai/
+
+# --- not published: internal process documents -------------------------------
+# Round reports, review iterations, the module index and the adoption roadmap
+# describe intermediate states and name third-party products. They stay in the
+# maintainers' workspace; the published tree documents current behaviour only.
+docs/internal/
+docs/KAIROS_INDEX.md
+docs/OSS_ADOPTION_ROADMAP.md
+docs/GENERAL_AGENT_REVIEW_2026-12-06.md
+
+# runtime output (gate reports, exported run artifacts)
+output/

@@ -1,0 +1,101 @@
+{
+  "__note__": "LOCAL FALLBACK PRICE TABLE (P0-1 / pricing mode A+B). litellm's own response_cost is preferred; this table is consulted only when litellm did not report a cost or the call did not go through litellm. Prices are USD per 1K tokens and are ILLUSTRATIVE — verify against each provider's official pricing page before relying on them for budgeting. Patterns are matched in order (first match wins) with re.search on the lower-cased model name. Unknown/custom models intentionally fall back to cost_usd=0.0 plus a ONE-TIME warning: never fabricate a number. Edit this file to match your own deployment, or set KAIROS_MODEL_PRICES_JSON to point at another file.",
+  "patterns": [
+    {
+      "match": "^gpt-4o-mini",
+      "input_per_1k": 0.00015,
+      "output_per_1k": 0.0006,
+      "note": "OpenAI GPT-4o mini"
+    },
+    {
+      "match": "^gpt-4\\.1-mini|^gpt-4-1-mini",
+      "input_per_1k": 0.0004,
+      "output_per_1k": 0.0016,
+      "note": "OpenAI GPT-4.1 mini"
+    },
+    {
+      "match": "^gpt-4\\.1|^gpt-4-1",
+      "input_per_1k": 0.002,
+      "output_per_1k": 0.008,
+      "note": "OpenAI GPT-4.1"
+    },
+    {
+      "match": "^gpt-4o",
+      "input_per_1k": 0.0025,
+      "output_per_1k": 0.01,
+      "note": "OpenAI GPT-4o"
+    },
+    {
+      "match": "^o3-mini|^o4-mini",
+      "input_per_1k": 0.0011,
+      "output_per_1k": 0.0044,
+      "note": "OpenAI o3-mini / o4-mini"
+    },
+    {
+      "match": "^o1|^o3",
+      "input_per_1k": 0.015,
+      "output_per_1k": 0.06,
+      "note": "OpenAI o1 / o3 reasoning"
+    },
+    {
+      "match": "claude-3-5-haiku|claude-3-5-haiku|claude-haiku",
+      "input_per_1k": 0.0008,
+      "output_per_1k": 0.004,
+      "note": "Anthropic Claude 3.5/4 Haiku"
+    },
+    {
+      "match": "claude-3-5-sonnet|claude-3-7-sonnet|claude-sonnet-4|claude-3-sonnet",
+      "input_per_1k": 0.003,
+      "output_per_1k": 0.015,
+      "note": "Anthropic Claude Sonnet family"
+    },
+    {
+      "match": "claude-3-opus|claude-opus",
+      "input_per_1k": 0.015,
+      "output_per_1k": 0.075,
+      "note": "Anthropic Claude Opus family"
+    },
+    {
+      "match": "gemini-2\\.0-flash|gemini-2\\.5-flash|gemini-flash",
+      "input_per_1k": 0.0001,
+      "output_per_1k": 0.0004,
+      "note": "Google Gemini Flash family"
+    },
+    {
+      "match": "gemini-1\\.5-pro|gemini-2\\.5-pro|gemini-pro",
+      "input_per_1k": 0.00125,
+      "output_per_1k": 0.005,
+      "note": "Google Gemini Pro family"
+    },
+    {
+      "match": "deepseek-reasoner|deepseek-r1",
+      "input_per_1k": 0.00055,
+      "output_per_1k": 0.00219,
+      "note": "DeepSeek reasoning models"
+    },
+    {
+      "match": "deepseek-chat|deepseek-v3",
+      "input_per_1k": 0.00027,
+      "output_per_1k": 0.0011,
+      "note": "DeepSeek chat models"
+    },
+    {
+      "match": "qwen-plus|qwen-max",
+      "input_per_1k": 0.0004,
+      "output_per_1k": 0.0012,
+      "note": "Alibaba Qwen (approximate — verify)"
+    },
+    {
+      "match": "glm-4|chatglm",
+      "input_per_1k": 0.0001,
+      "output_per_1k": 0.0001,
+      "note": "Zhipu GLM (approximate — verify)"
+    },
+    {
+      "match": "^(ollama|lmstudio|local|llama\\.cpp|scripted|fake)[/:]",
+      "input_per_1k": 0.0,
+      "output_per_1k": 0.0,
+      "note": "Local / scripted providers: genuinely free, no warning needed"
+    }
+  ]
+}

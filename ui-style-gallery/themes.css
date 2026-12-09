@@ -1,0 +1,692 @@
+/* ============================================================
+   THEMES — Kairos Code UI Style Atlas / 50 directions
+   结构 modifier 只写一次，主题只负责覆盖变量 + 挂 modifier。
+   接进 web/ 项目：把本文件引进去，在根元素设 data-theme 与对应 m-* class。
+   ============================================================ */
+
+/* ---------- 纹理通道：a/b 两层可叠加 ---------- */
+#stage::after{
+  background-image:var(--tex-a,none),var(--tex-b,none);
+  background-size:var(--tex-size,auto);
+  opacity:var(--tex-op,1);mix-blend-mode:var(--tex-blend,normal);
+}
+#stage.m-grid::before{
+  background-image:
+    linear-gradient(var(--grid) 1px,transparent 1px),
+    linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:26px 26px;
+}
+
+/* ---------- 结构 modifier（克制处理，去掉 sticker 廉价感） ---------- */
+
+/* flat：彻底去边框，纯靠留白与底色分区 */
+#stage.m-flat .card{border-color:transparent;background:transparent}
+#stage.m-flat .rv-btn{border-color:transparent;background:transparent}
+#stage.m-flat .rv-navitem.active{background:color-mix(in srgb,var(--text) 6%,transparent)}
+
+/* brutal：硬边 + 偏移投影（用主题文字色，不泛灰） */
+#stage.m-brutal{border-width:2px}
+#stage.m-brutal .card{border:2px solid var(--text);border-radius:0}
+#stage.m-brutal .rv-hero{border:2px solid var(--text);border-left:6px solid var(--accent);border-radius:0;background:var(--surface)}
+#stage.m-brutal .rv-btn{border:2px solid var(--text);border-radius:0;box-shadow:4px 4px 0 var(--text)}
+#stage.m-brutal .rv-btn:hover{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--text)}
+#stage.m-brutal .rv-navitem.active{box-shadow:3px 0 0 var(--accent)}
+#stage.m-brutal .rv-cardhead h2{letter-spacing:.02em}
+
+/* pixel：像素块投影 + 全直角 */
+#stage.m-pixel .card,
+#stage.m-pixel .rv-hero,
+#stage.m-pixel .rv-btn{border-radius:0 !important;border:3px solid var(--text);box-shadow:4px 4px 0 var(--text),8px 8px 0 color-mix(in srgb,var(--text) 55%,transparent)}
+#stage.m-pixel .rv-btn:hover{transform:translate(2px,2px)}
+
+/* 纹理类（仅叠加质感，不参与布局） */
+#stage.m-scan{--tex-a:repeating-linear-gradient(0deg,rgba(0,0,0,.34) 0 1px,transparent 1px 3px);--tex-op:.5}
+#stage.m-noise{--tex-b:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.08'/%3E%3C/svg%3E");--tex-op:.5;--tex-blend:overlay}
+#stage.m-paper{--tex-a:repeating-linear-gradient(93deg,rgba(0,0,0,.025) 0 1px,transparent 1px 4px);--tex-op:.7}
+#stage.m-texture{--tex-a:repeating-linear-gradient(45deg,rgba(255,255,255,.04) 0 2px,transparent 2px 6px)}
+
+/* glass：磨砂面板浮于渐变之上 */
+#stage.m-glass .card,
+#stage.m-glass .rv-hero{backdrop-filter:blur(16px) saturate(1.4);-webkit-backdrop-filter:blur(16px) saturate(1.4);background:color-mix(in srgb,var(--surface) 72%,transparent);border-color:color-mix(in srgb,var(--text) 14%,transparent)}
+#stage.m-glass{
+  --tex-a:radial-gradient(560px 300px at 8% 2%,rgba(255,140,190,.22),transparent 60%),
+          radial-gradient(520px 320px at 94% 12%,rgba(90,160,255,.2),transparent 60%),
+          radial-gradient(440px 320px at 60% 100%,rgba(80,220,200,.18),transparent 60%);
+}
+
+/* glow：关键数字/标题发光（依赖 --glow，无则静默） */
+#stage.m-glow .rv-verdict,
+#stage.m-glow .rv-bignum,
+#stage.m-glow .rv-costbig,
+#stage.m-glow .rv-title{text-shadow:var(--glow,none)}
+#stage.m-glow .rv-logo img,
+#stage.m-glow .rv-live i{filter:drop-shadow(0 0 7px currentColor)}
+
+/* hud：细括号角 + 刻度网格 + 等宽括弧 */
+#stage.m-hud .rv-corner{display:block;width:12px;height:12px;border-width:1.5px}
+#stage.m-hud .rv-ticks{display:block;opacity:.18}
+#stage.m-hud .rv-cardhead::before{content:"⌜";color:var(--accent);font-family:var(--font-m);margin-right:6px}
+#stage.m-hud .rv-cardhead::after{content:"⌟";color:var(--accent);font-family:var(--font-m);margin-left:6px}
+#stage.m-hud .rv-tag{border-radius:0;letter-spacing:.18em}
+
+/* deco：细双线规则，去掉 sticker 印章感 */
+#stage.m-deco .rv-corner{display:block;width:16px;height:16px;border-width:1px}
+#stage.m-deco .rv-hero{border-left:4px double var(--accent)}
+#stage.m-deco .rv-title{letter-spacing:.08em}
+#stage.m-deco .rv-cardhead h2{font-style:italic}
+
+/* neu / clay：拟态（自带光影，不依赖 --shadow） */
+#stage.m-neu .card{box-shadow:7px 7px 16px rgba(140,155,175,.45),-7px -7px 16px rgba(255,255,255,.9);border-color:transparent}
+#stage.m-neu .rv-navitem.active{box-shadow:inset 4px 4px 9px rgba(140,155,175,.5),inset -4px -4px 9px rgba(255,255,255,.9)}
+#stage.m-neu .rv-btn.solid{box-shadow:4px 4px 9px rgba(140,155,175,.5),-4px -4px 9px rgba(255,255,255,.7)}
+#stage.m-clay .card{box-shadow:inset 5px 5px 12px rgba(255,255,255,.95),inset -7px -7px 15px rgba(170,140,120,.32),0 12px 24px rgba(150,120,100,.14);border-color:transparent}
+#stage.m-clay .rv-navitem.active{box-shadow:inset 4px 4px 10px rgba(170,140,120,.3),inset -4px -4px 10px rgba(255,255,255,.9)}
+
+/* outline：仅描边，背景透明 */
+#stage.m-outline .card,
+#stage.m-outline .rv-hero{background:transparent;box-shadow:none;border-style:dashed}
+#stage.m-outline .rv-navitem.active{background:transparent}
+
+/* ink：极简墨线，方点、去阈值、紧排 */
+#stage.m-ink .rv-svg .rv-thresh{display:none}
+#stage.m-ink .rv-rd{border-radius:0;width:6px;height:6px}
+#stage.m-ink .card{border-color:transparent;background:transparent}
+#stage.m-ink .rv-tag{border:0;padding-left:0}
+#stage.m-ink .rv-bar{height:3px}
+
+/* shape：克制的几何点缀 */
+#stage.m-shape .rv-hero::after{content:"";position:absolute;right:-30px;top:-30px;width:120px;height:120px;border:14px solid var(--accent2);border-radius:50%;opacity:.14}
+#stage.m-shape .rv-curve{position:relative;overflow:hidden}
+#stage.m-shape .rv-curve::after{content:"";position:absolute;right:18px;bottom:-14px;width:0;height:0;border-left:30px solid transparent;border-right:30px solid transparent;border-bottom:50px solid var(--accent);opacity:.12;transform:rotate(18deg)}
+
+/* stamp：优雅的 PASS 印章 */
+#stage.m-stamp .rv-seal{
+  display:grid;place-items:center;position:absolute;right:18px;top:14px;
+  width:54px;height:54px;border:2px solid var(--accent);color:var(--accent);border-radius:6px;
+  font-family:var(--font-d);font-weight:800;font-size:12px;letter-spacing:.08em;transform:rotate(-7deg);opacity:.9;
+}
+
+/* 密度 */
+#stage.m-compact .rv-content{padding:16px 18px}
+#stage.m-compact .rv-card{padding:11px 14px;margin-bottom:11px}
+#stage.m-compact .rv-hero{padding:16px 18px;margin-bottom:12px}
+#stage.m-compact .rv-head{margin-bottom:12px}
+#stage.m-tall .rv-content{padding:32px 34px 36px}
+#stage.m-tall .rv-card{padding:22px 24px;margin-bottom:22px}
+#stage.m-tall .rv-hero{padding:34px 32px;margin-bottom:24px}
+#stage.m-tall .rv-head{margin-bottom:24px}
+
+/* m-serif / m-mono 通过 --font-* 生效，无额外规则 */
+
+/* ============================================================
+   01—25
+   ============================================================ */
+
+/* 01 · Swiss International / 国际主义 · light */
+#stage[data-theme="swiss"]{
+  --bg:#f2f1ec;--bg2:#e9e7df;--surface:#fdfcf9;--surface2:#f5f3ec;--surface3:#ece9e0;
+  --text:#111214;--dim:#5b5d62;--faint:#9b9ca0;
+  --accent:#e2231a;--accent2:#111214;--on-accent:#fff;
+  --ok:#1c6b45;--warn:#a8740c;--bad:#c0392b;
+  --border:#111214;--line:#d4d1c6;--bw:2px;--radius:0px;--radius-lg:0px;--shadow:none;--track:#dedbd0;
+  --font-d:"Archivo","Helvetica Neue",sans-serif;--font-b:"Archivo","Helvetica Neue",sans-serif;--font-m:"IBM Plex Mono",monospace;
+  --fs-title:30px;--fs-big:44px;--fs-verdict:34px;--wt-d:800;--track-d:-.035em;
+}
+
+/* 02 · Neo-Brutalism / 新粗野主义 · light */
+#stage[data-theme="brutal"]{
+  --bg:#f4f1e8;--bg2:#e8e4d6;--surface:#fffdf5;--surface2:#f0ecdd;
+  --text:#111;--dim:#444;--faint:#777;
+  --accent:#ff5c00;--accent2:#2b2bff;--on-accent:#111;
+  --ok:#0a8f4e;--warn:#c07a00;--bad:#e02b2b;
+  --border:#111;--line:#111;--bw:3px;--radius:0px;--radius-lg:0px;--shadow:none;--track:#ddd7c4;
+  --font-d:"Archivo",sans-serif;--font-b:"Archivo",sans-serif;--font-m:"Space Mono",monospace;
+  --fs-title:30px;--fs-big:44px;--fs-verdict:34px;--wt-d:800;--track-d:-.04em;
+}
+
+/* 03 · Bauhaus Geometric / 包豪斯 · light */
+#stage[data-theme="bauhaus"]{
+  --bg:#f4f1e9;--bg2:#eae6da;--surface:#fbf9f2;--surface2:#efebe0;
+  --text:#1a1a1a;--dim:#555;--faint:#8a8a8a;
+  --accent:#e03a2f;--accent2:#2f5fd0;--on-accent:#fff;
+  --ok:#2f8f5b;--warn:#e0a41a;--bad:#d0362f;
+  --border:#1a1a1a;--line:#d6d0c0;--bw:2px;--radius:0px;--radius-lg:0px;--shadow:none;--track:#e0dacb;
+  --font-d:"Outfit",sans-serif;--font-b:"Outfit",sans-serif;--font-m:"IBM Plex Mono",monospace;
+  --fs-title:32px;--fs-big:46px;--fs-verdict:34px;--wt-d:800;--track-d:-.03em;
+}
+
+/* 04 · Terminal Monochrome / 终端单色 · light */
+#stage[data-theme="terminal"]{
+  --bg:#fbfbf9;--bg2:#f0f0ec;--surface:#fff;--surface2:#f6f6f2;
+  --text:#111;--dim:#555;--faint:#999;
+  --accent:#111;--accent2:#555;--on-accent:#fff;
+  --ok:#111;--warn:#777;--bad:#000;
+  --border:#111;--line:#d5d5d0;--bw:1px;--radius:0px;--radius-lg:0px;--shadow:none;--track:#e4e4de;
+  --font-d:"IBM Plex Mono",monospace;--font-b:"IBM Plex Mono",monospace;--font-m:"IBM Plex Mono",monospace;
+  --fs-title:22px;--fs-big:34px;--fs-verdict:26px;--wt-d:600;--track-d:0em;
+}
+
+/* 05 · Ink & Paper Editorial / 墨与纸 · light */
+#stage[data-theme="editorial"]{
+  --bg:#f6f3ea;--bg2:#ede8db;--surface:#fdfbf4;--surface2:#f4efe2;
+  --text:#1c1a17;--dim:#5a544a;--faint:#948b7c;
+  --accent:#a33224;--accent2:#2b3a45;--on-accent:#fff;
+  --ok:#3f6b4a;--warn:#a07a2c;--bad:#a33224;
+  --border:#1c1a17;--line:#d8d0bf;--bw:1px;--radius:0px;--radius-lg:0px;--shadow:none;--track:#e2dac9;
+  --font-d:"Playfair Display","Songti SC",serif;--font-b:"Instrument Serif",Georgia,serif;--font-m:"IBM Plex Mono",monospace;
+  --fs-title:32px;--fs-big:42px;--fs-verdict:32px;--wt-d:700;--track-d:-.02em;
+}
+
+/* 06 · Radical Minimal / 激进极简 · light */
+#stage[data-theme="minimal"]{
+  --bg:#fff;--bg2:#fff;--surface:#fff;--surface2:#fafafa;
+  --text:#0a0a0a;--dim:#6a6a6a;--faint:#b0b0b0;
+  --accent:#0a0a0a;--accent2:#0a0a0a;--on-accent:#fff;
+  --ok:#0a0a0a;--warn:#888;--bad:#0a0a0a;
+  --border:#0a0a0a;--line:#e8e8e8;--bw:1px;--radius:0px;--radius-lg:0px;--shadow:none;--track:#eee;
+  --font-d:"Manrope",sans-serif;--font-b:"Manrope",sans-serif;--font-m:"IBM Plex Mono",monospace;
+  --fs-title:40px;--fs-big:54px;--fs-verdict:42px;--wt-d:800;--track-d:-.055em;
+}
+
+/* 07 · Catppuccin Mocha / 柔和暗紫 · dark */
+#stage[data-theme="mocha"]{
+  --bg:#1e1e2e;--bg2:#181825;--surface:#313244;--surface2:#262637;--surface3:#3a3a4d;
+  --text:#cdd6f4;--dim:#a6adc8;--faint:#7f849c;
+  --accent:#cba6f7;--accent2:#89b4fa;--on-accent:#1e1e2e;
+  --ok:#a6e3a1;--warn:#f9e2af;--bad:#f38ba8;
+  --border:#45475a;--line:#3a3a4d;--bw:1px;--radius:8px;--radius-lg:10px;--shadow:0 5px 16px rgba(0,0,0,.28);--track:#3b3d50;
+  --font-d:"Plus Jakarta Sans",sans-serif;--font-b:"Plus Jakarta Sans",sans-serif;--font-m:"JetBrains Mono",monospace;
+  --wt-d:800;
+}
+
+/* 08 · Dracula / 德古拉 · dark */
+#stage[data-theme="dracula"]{
+  --bg:#282a36;--bg2:#21222c;--surface:#343746;--surface2:#2d2f3d;
+  --text:#f8f8f2;--dim:#b9bccb;--faint:#7c7f93;
+  --accent:#bd93f9;--accent2:#8be9fd;--on-accent:#282a36;
+  --ok:#50fa7b;--warn:#f1fa8c;--bad:#ff5555;
+  --border:#44475a;--line:#3d3f51;--bw:1px;--radius:6px;--radius-lg:8px;--shadow:0 4px 14px rgba(0,0,0,.3);--track:#414359;
+  --font-d:"Outfit",sans-serif;--font-b:"Outfit",sans-serif;--font-m:"JetBrains Mono",monospace;
+  --wt-d:800;
+}
+
+/* 09 · Nord Frost / 北欧霜蓝 · dark */
+#stage[data-theme="nord"]{
+  --bg:#2e3440;--bg2:#272c36;--surface:#3b4252;--surface2:#353b47;
+  --text:#eceff4;--dim:#d8dee9;--faint:#8f9aa9;
+  --accent:#88c0d0;--accent2:#81a1c1;--on-accent:#2e3440;
+  --ok:#a3be8c;--warn:#ebcb8b;--bad:#bf616a;
+  --border:#4c566a;--line:#434c5e;--bw:1px;--radius:4px;--radius-lg:6px;--shadow:none;--track:#485265;
+  --font-d:"Manrope",sans-serif;--font-b:"Manrope",sans-serif;--font-m:"IBM Plex Mono",monospace;
+  --wt-d:800;
+}
+
+/* 10 · Tokyo Night / 东京夜 · dark */
+#stage[data-theme="tokyo"]{
+  --bg:#1a1b26;--bg2:#16161e;--surface:#24283b;--surface2:#1f2233;
+  --text:#c0caf5;--dim:#9aa5ce;--faint:#6b7394;
+  --accent:#7aa2f7;--accent2:#bb9af7;--on-accent:#1a1b26;
+  --ok:#9ece6a;--warn:#e0af68;--bad:#f7768e;
+  --border:#3b4261;--line:#2f3549;--bw:1px;--radius:6px;--radius-lg:8px;--shadow:0 6px 20px rgba(0,0,0,.35);--track:#333a52;
+  --glow:0 0 22px rgba(122,162,247,.35);
+  --font-d:"Plus Jakarta Sans",sans-serif;--font-b:"Plus Jakarta Sans",sans-serif;--font-m:"JetBrains Mono",monospace;
+  --wt-d:800;
+}
+
+/* 11 · One Dark Pro / 原子暗色 · dark */
+#stage[data-theme="onedark"]{
+  --bg:#282c34;--bg2:#21252b;--surface:#2c313a;--surface2:#262b33;
+  --text:#abb2bf;--dim:#8b93a3;--faint:#636b7a;
+  --accent:#61afef;--accent2:#c678dd;--on-accent:#282c34;
+  --ok:#98c379;--warn:#e5c07b;--bad:#e06c75;
+  --border:#3e4451;--line:#383e4a;--bw:1px;--radius:5px;--radius-lg:7px;--shadow:0 4px 14px rgba(0,0,0,.28);--track:#3a404c;
+  --font-d:"Archivo",sans-serif;--font-b:"Archivo",sans-serif;--font-m:"JetBrains Mono",monospace;
+  --wt-d:700;
+}
+
+/* 12 · Vantablack OLED / 纯黑单绿 · dark */
+#stage[data-theme="oled"]{
+  --bg:#000;--bg2:#050505;--surface:#0a0a0a;--surface2:#060606;
+  --text:#f2f2f2;--dim:#8a8a8a;--faint:#4d4d4d;
+  --accent:#00e08a;--accent2:#00e08a;--on-accent:#000;
+  --ok:#00e08a;--warn:#b6b600;--bad:#ff4d4d;
+  --border:#1f1f1f;--line:#171717;--bw:1px;--radius:2px;--radius-lg:3px;--shadow:none;--track:#181818;
+  --glow:0 0 24px rgba(0,224,138,.4);
+  --font-d:"Manrope",sans-serif;--font-b:"Manrope",sans-serif;--font-m:"JetBrains Mono",monospace;
+  --wt-d:800;
+}
+
+/* 13 · Carbon Fiber / 碳纤维琥珀 · dark */
+#stage[data-theme="carbon"]{
+  --bg:#17191c;--bg2:#121417;--surface:#202329;--surface2:#1a1d21;
+  --text:#e6e8ea;--dim:#9aa0a6;--faint:#666c73;
+  --accent:#f0a500;--accent2:#cfd2d6;--on-accent:#17191c;
+  --ok:#6fcf97;--warn:#f0a500;--bad:#eb5757;
+  --border:#33383f;--line:#2b3036;--bw:1px;--radius:3px;--radius-lg:4px;--shadow:0 6px 18px rgba(0,0,0,.4);--track:#2c3138;
+  --font-d:"Archivo",sans-serif;--font-b:"Archivo",sans-serif;--font-m:"IBM Plex Mono",monospace;
+  --wt-d:800;
+}
+
+/* 14 · Gruvbox Warm / 暖棕复古 · dark */
+#stage[data-theme="gruvbox"]{
+  --bg:#282828;--bg2:#1d2021;--surface:#3c3836;--surface2:#32302f;
+  --text:#ebdbb2;--dim:#d5c4a1;--faint:#928374;
+  --accent:#fe8019;--accent2:#8ec07c;--on-accent:#282828;
+  --ok:#b8bb26;--warn:#fabd2f;--bad:#fb4934;
+  --border:#504945;--line:#45403c;--bw:1px;--radius:4px;--radius-lg:6px;--shadow:0 4px 14px rgba(0,0,0,.3);--track:#4a4440;
+  --font-d:"Bricolage Grotesque",sans-serif;--font-b:"Manrope",sans-serif;--font-m:"JetBrains Mono",monospace;
+  --wt-d:800;
+}
+
+/* 15 · Editorial Luxury / 编辑式奢华 · light */
+#stage[data-theme="luxury"]{
+  --bg:#faf7f0;--bg2:#f2ede2;--surface:#fffdf8;--surface2:#f7f1e6;
+  --text:#24201a;--dim:#6c6357;--faint:#a89e8c;
+  --accent:#8a6a3c;--accent2:#2f3b36;--on-accent:#fff;
+  --ok:#4a6b52;--warn:#a8843c;--bad:#9a4a3a;
+  --border:#d9cfbc;--line:#e5dccb;--bw:1px;--radius:2px;--radius-lg:3px;--shadow:0 2px 12px rgba(60,45,20,.06);--track:#ece4d4;
+  --font-d:"Fraunces",Georgia,serif;--font-b:"Instrument Serif",Georgia,serif;--font-m:"IBM Plex Mono",monospace;
+  --fs-title:34px;--fs-big:46px;--fs-verdict:34px;--wt-d:900;--track-d:-.03em;
+}
+
+/* 16 · Art Deco Noir / 装饰艺术黑金 · dark */
+#stage[data-theme="deco"]{
+  --bg:#0e1512;--bg2:#0a100e;--surface:#14201b;--surface2:#101a16;
+  --text:#f2e6c8;--dim:#bfae86;--faint:#8a7a58;
+  --accent:#d4af37;--accent2:#6f8f7a;--on-accent:#0e1512;
+  --ok:#8fbf9f;--warn:#d4af37;--bad:#c96a5a;
+  --border:#8a743f;--line:#6b5a35;--bw:2px;--radius:0px;--radius-lg:0px;--shadow:none;--track:#2b3a2e;
+  --font-d:"Playfair Display",Georgia,serif;--font-b:"Manrope",sans-serif;--font-m:"IBM Plex Mono",monospace;
+  --fs-title:30px;--fs-big:42px;--fs-verdict:32px;--wt-d:900;--track-d:.02em;
+}
+
+/* 17 · 侘寂 Wabi-sabi / 生成り与弁柄 · light */
+#stage[data-theme="wabi"]{
+  --bg:#eae5da;--bg2:#e2dccd;--surface:#f2ede1;--surface2:#eae3d4;
+  --text:#33302a;--dim:#6b655a;--faint:#a39b8b;
+  --accent:#9c4a37;--accent2:#5c6558;--on-accent:#f2ede1;
+  --ok:#5c7058;--warn:#9a7c48;--bad:#9c4a37;
+  --border:#cfc6b4;--line:#d8d0be;--bw:1px;--radius:1px;--radius-lg:2px;--shadow:none;--track:#dcd3c1;
+  --font-d:"Instrument Serif","Songti SC",serif;--font-b:"Instrument Serif","Songti SC",serif;--font-m:"IBM Plex Mono",monospace;
+  --fs-title:30px;--fs-big:40px;--fs-verdict:30px;--wt-d:400;--track-d:.06em;
+}
+
+/* 18 · Swiss Financial / 瑞士金融 · light */
+#stage[data-theme="finance"]{
+  --bg:#f7f8f7;--bg2:#eef1f0;--surface:#fff;--surface2:#f4f6f5;
+  --text:#10233a;--dim:#4c5a68;--faint:#8b98a4;
+  --accent:#b08d3f;--accent2:#10233a;--on-accent:#fff;
+  --ok:#1c7a4f;--warn:#b08d3f;--bad:#b3352c;
+  --border:#10233a;--line:#d5dcda;--bw:1px;--radius:0px;--radius-lg:0px;--shadow:none;--track:#e2e8e6;
+  --font-d:"Playfair Display",Georgia,serif;--font-b:"Manrope",sans-serif;--font-m:"IBM Plex Mono",monospace;
+  --fs-title:28px;--fs-big:42px;--fs-verdict:30px;--wt-d:700;
+}
+
+/* 19 · Warm Espresso / 暖浓缩 · light */
+#stage[data-theme="espresso"]{
+  --bg:#f3ece3;--bg2:#e9dfd2;--surface:#fbf6ee;--surface2:#f2e9dc;
+  --text:#3b2b22;--dim:#7a6657;--faint:#ab9787;
+  --accent:#8b4a2f;--accent2:#4a3a30;--on-accent:#fff;
+  --ok:#5a7a4e;--warn:#a97b3c;--bad:#a34a3a;
+  --border:#cbb9a5;--line:#ddcfbd;--bw:1px;--radius:12px;--radius-lg:16px;--shadow:0 5px 18px rgba(90,60,35,.08);--track:#e8dccb;
+  --font-d:"Fraunces",Georgia,serif;--font-b:"Manrope",sans-serif;--font-m:"IBM Plex Mono",monospace;
+  --fs-title:30px;--fs-big:44px;--wt-d:700;--track-d:-.02em;
+}
+
+/* 20 · Soft Structuralism / 软结构主义 · light */
+#stage[data-theme="structural"]{
+  --bg:#f0f1f2;--bg2:#e8eaec;--surface:#fff;--surface2:#f7f8f9;
+  --text:#16181b;--dim:#61666d;--faint:#a0a5ab;
+  --accent:#3a5bd9;--accent2:#16181b;--on-accent:#fff;
+  --ok:#1f8a5c;--warn:#c08a2c;--bad:#d0483f;
+  --border:#e4e6e9;--line:#eceef0;--bw:1px;--radius:22px;--radius-lg:26px;--shadow:0 14px 40px rgba(30,40,60,.07);--track:#e8eaed;
+  --font-d:"Manrope",sans-serif;--font-b:"Manrope",sans-serif;--font-m:"IBM Plex Mono",monospace;
+  --fs-title:30px;--fs-big:46px;--wt-d:800;--track-d:-.035em;
+}
+
+/* 21 · Retro CRT Amber / 琥珀显像管 · dark */
+#stage[data-theme="crt"]{
+  --bg:#100c05;--bg2:#0c0904;--surface:#1a1408;--surface2:#150f07;
+  --text:#ffb642;--dim:#c98a2a;--faint:#8a5e1c;
+  --accent:#ffc257;--accent2:#ff8c1a;--on-accent:#100c05;
+  --ok:#ffc257;--warn:#ff8c1a;--bad:#ff6b3d;
+  --border:#4a3512;--line:#3a2a10;--bw:1px;--radius:2px;--radius-lg:3px;--shadow:none;--track:#3a2a10;
+  --glow:0 0 18px rgba(255,178,66,.45);
+  --font-d:"Space Mono",monospace;--font-b:"Space Mono",monospace;--font-m:"Space Mono",monospace;
+  --fs-title:22px;--fs-big:32px;--fs-verdict:24px;--wt-d:700;
+}
+
+/* 22 · 8-bit Pixel / 像素游戏 · light */
+#stage[data-theme="pixel"]{
+  --bg:#dcd6c0;--bg2:#cfc8ae;--surface:#f4efdc;--surface2:#e8e1c8;
+  --text:#1a1a2e;--dim:#4a4a63;--faint:#7e7e96;
+  --accent:#d8315b;--accent2:#3a7ca5;--on-accent:#fff;
+  --ok:#3ca35b;--warn:#e0a526;--bad:#d8315b;
+  --border:#1a1a2e;--line:#b8b096;--bw:3px;--radius:0px;--radius-lg:0px;--shadow:none;--track:#c9c1a6;
+  --font-d:"Space Mono",monospace;--font-b:"Space Mono",monospace;--font-m:"Space Mono",monospace;
+  --fs-title:22px;--fs-big:32px;--fs-verdict:24px;--wt-d:700;
+}
+
+/* 23 · 70s Harvest / 七十年代丰收 · light */
+#stage[data-theme="seventies"]{
+  --bg:#f4e9cf;--bg2:#ecdcba;--surface:#fbf3de;--surface2:#f3e7c8;
+  --text:#3d3218;--dim:#6b5a33;--faint:#9c8a60;
+  --accent:#c85a1f;--accent2:#6b7c3a;--on-accent:#fff;
+  --ok:#6b7c3a;--warn:#c9961f;--bad:#b03a22;
+  --border:#d9c79b;--line:#e2d3ac;--bw:2px;--radius:18px;--radius-lg:22px;--shadow:0 4px 0 rgba(61,50,24,.14);--track:#e8d9b4;
+  --font-d:"Fraunces",Georgia,serif;--font-b:"Manrope",sans-serif;--font-m:"Space Mono",monospace;
+  --fs-title:30px;--fs-big:42px;--wt-d:700;
+}
+
+/* 24 · Y2K Chrome / 千禧铬金属 · light */
+#stage[data-theme="y2k"]{
+  --bg:#e8ecf7;--bg2:#dde3f3;--surface:#f7f9ff;--surface2:#eef2fc;
+  --text:#1b2350;--dim:#525c8a;--faint:#8b94bd;
+  --accent:#3b5bff;--accent2:#b06cf0;--on-accent:#fff;
+  --ok:#1fa87a;--warn:#d99a1f;--bad:#e0508a;
+  --border:#a9b6e8;--line:#c9d3f2;--bw:1px;--radius:16px;--radius-lg:20px;--shadow:0 8px 26px rgba(59,91,255,.16),inset 0 1px 0 #fff;--track:#dce3f7;
+  --glow:0 0 20px rgba(59,91,255,.3);
+  --font-d:"Outfit",sans-serif;--font-b:"Outfit",sans-serif;--font-m:"JetBrains Mono",monospace;
+  --fs-title:30px;--fs-big:44px;--wt-d:800;
+}
+
+/* 25 · Vaporwave / 蒸汽波 · dark */
+#stage[data-theme="vapor"]{
+  --bg:#1b1033;--bg2:#160c2b;--surface:#2a1a4a;--surface2:#221540;
+  --text:#f5e9ff;--dim:#c0a8e8;--faint:#8a72b8;
+  --accent:#ff71ce;--accent2:#01cdfe;--on-accent:#1b1033;
+  --ok:#05ffa1;--warn:#fffb96;--bad:#ff5c8a;
+  --border:#5a3f8f;--line:#432d70;--bw:1px;--radius:8px;--radius-lg:10px;--shadow:0 8px 26px rgba(0,0,0,.35);--track:#3a2660;
+  --grid:rgba(255,113,206,.09);--glow:0 0 26px rgba(255,113,206,.35);
+  --font-d:"Outfit",sans-serif;--font-b:"Outfit",sans-serif;--font-m:"Space Mono",monospace;
+  --wt-d:800;
+}
+
+/* ============================================================
+   26—50
+   ============================================================ */
+
+/* 26 · Memphis Pop / 孟菲斯 · light */
+#stage[data-theme="memphis"]{
+  --bg:#fdf6e3;--bg2:#f6ecd2;--surface:#fffaf0;--surface2:#f8efd8;
+  --text:#1b1b2e;--dim:#55536b;--faint:#8d8aa3;
+  --accent:#ff3d7f;--accent2:#2ec4b6;--on-accent:#fff;
+  --ok:#2ec4b6;--warn:#ffb627;--bad:#ff3d7f;
+  --border:#1b1b2e;--line:#ded4b8;--bw:2px;--radius:0px;--radius-lg:0px;--shadow:none;--track:#eee2c2;
+  --font-d:"Bricolage Grotesque",sans-serif;--font-b:"Outfit",sans-serif;--font-m:"Space Mono",monospace;
+  --fs-title:30px;--fs-big:44px;--wt-d:800;
+}
+
+/* 27 · Vintage Blueprint / 复古蓝图 · dark */
+#stage[data-theme="blueprint"]{
+  --bg:#0d3b66;--bg2:#0a3257;--surface:#124575;--surface2:#0f3c69;
+  --text:#eaf2fb;--dim:#b3cee8;--faint:#7fa5c9;
+  --accent:#f4d35e;--accent2:#eaf2fb;--on-accent:#0d3b66;
+  --ok:#8ce0b0;--warn:#f4d35e;--bad:#ff8f7a;
+  --border:#4b7ba8;--line:#2b5f8f;--bw:1px;--radius:0px;--radius-lg:0px;--shadow:none;--track:#1f5485;
+  --grid:rgba(255,255,255,.075);
+  --font-d:"IBM Plex Mono",monospace;--font-b:"IBM Plex Mono",monospace;--font-m:"IBM Plex Mono",monospace;
+  --fs-title:22px;--fs-big:34px;--wt-d:600;
+}
+
+/* 28 · Letterpress / 凸版双色套印 · light */
+#stage[data-theme="letterpress"]{
+  --bg:#f0e8d8;--bg2:#e6dcc7;--surface:#f8f1e2;--surface2:#eee4ce;
+  --text:#25364a;--dim:#5c6b7a;--faint:#94a0a8;
+  --accent:#b3402f;--accent2:#25364a;--on-accent:#fff8ec;
+  --ok:#3f6b58;--warn:#a8802f;--bad:#b3402f;
+  --border:#25364a;--line:#cdbfa4;--bw:2px;--radius:0px;--radius-lg:0px;--shadow:none;--track:#e0d3b8;
+  --font-d:"Playfair Display",Georgia,serif;--font-b:"Instrument Serif",Georgia,serif;--font-m:"IBM Plex Mono",monospace;
+  --fs-title:32px;--fs-big:44px;--fs-verdict:32px;--wt-d:900;
+}
+
+/* 29 · Soft Pastel / 马卡龙 · light */
+#stage[data-theme="pastel"]{
+  --bg:#f7f3fb;--bg2:#efe9f7;--surface:#fff;--surface2:#faf6fe;
+  --text:#3a3350;--dim:#6f6688;--faint:#a79fbb;
+  --accent:#9b7bd4;--accent2:#f4a6c0;--on-accent:#fff;
+  --ok:#6fb98f;--warn:#e5b563;--bad:#e58a92;
+  --border:#e6dff2;--line:#eee8f7;--bw:1px;--radius:20px;--radius-lg:24px;--shadow:0 10px 30px rgba(120,95,170,.09);--track:#efe9f8;
+  --font-d:"Plus Jakarta Sans",sans-serif;--font-b:"Plus Jakarta Sans",sans-serif;--font-m:"JetBrains Mono",monospace;
+  --wt-d:800;
+}
+
+/* 30 · Scandinavian Airy / 北欧空气感 · light */
+#stage[data-theme="scandinavian"]{
+  --bg:#fafaf8;--bg2:#f2f3f0;--surface:#fff;--surface2:#f7f8f5;
+  --text:#2b302e;--dim:#68706c;--faint:#a4aca7;
+  --accent:#7a9e8e;--accent2:#c9a882;--on-accent:#fff;
+  --ok:#6f9e7c;--warn:#c2a05c;--bad:#c67b6b;
+  --border:#e4e7e2;--line:#edf0eb;--bw:1px;--radius:8px;--radius-lg:10px;--shadow:none;--track:#e9ece7;
+  --font-d:"Manrope",sans-serif;--font-b:"Manrope",sans-serif;--font-m:"IBM Plex Mono",monospace;
+  --fs-title:32px;--fs-big:48px;--wt-d:800;--track-d:-.035em;
+}
+
+/* 31 · Neumorphism / 新拟态 · light */
+#stage[data-theme="neu"]{
+  --bg:#e8ecf1;--bg2:#e8ecf1;--surface:#e8ecf1;--surface2:#e2e7ed;
+  --text:#3d4757;--dim:#727f92;--faint:#a0aaba;
+  --accent:#5b7cfa;--accent2:#8fa3c8;--on-accent:#fff;
+  --ok:#48a37c;--warn:#c69a45;--bad:#d1646c;
+  --border:rgba(255,255,255,.6);--line:#d5dce5;--bw:1px;--radius:14px;--radius-lg:18px;--shadow:6px 6px 14px rgba(140,155,175,.5),-6px -6px 14px rgba(255,255,255,.85);--track:#dde3ea;
+  --font-d:"Manrope",sans-serif;--font-b:"Manrope",sans-serif;--font-m:"IBM Plex Mono",monospace;
+  --wt-d:800;
+}
+
+/* 32 · Claymorphism / 黏土拟态 · light */
+#stage[data-theme="clay"]{
+  --bg:#f0e9e4;--bg2:#ece3dc;--surface:#f7f0ea;--surface2:#f1e8e0;
+  --text:#4a3b36;--dim:#7d6b63;--faint:#ae9c92;
+  --accent:#e08a6a;--accent2:#8a9e86;--on-accent:#fff;
+  --ok:#7a9e7a;--warn:#d6a25e;--bad:#d4716a;
+  --border:rgba(255,255,255,.7);--line:#e0d3c8;--bw:1px;--radius:28px;--radius-lg:32px;--shadow:inset 5px 5px 12px rgba(255,255,255,.95),inset -7px -7px 15px rgba(170,140,120,.32),0 12px 24px rgba(150,120,100,.14);--track:#e9ddd2;
+  --font-d:"Outfit",sans-serif;--font-b:"Outfit",sans-serif;--font-m:"JetBrains Mono",monospace;
+  --wt-d:800;
+}
+
+/* 33 · Frosted Glass / 克制毛玻璃 · light */
+#stage[data-theme="frosted"]{
+  --bg:#eaf0f7;--bg2:#dfe9f4;--surface:rgba(255,255,255,.55);--surface2:rgba(255,255,255,.4);
+  --text:#233349;--dim:#5d7089;--faint:#93a3b8;
+  --accent:#3f7fd8;--accent2:#6f9ae0;--on-accent:#fff;
+  --ok:#2f9b74;--warn:#cf9a3c;--bad:#d2625e;
+  --border:rgba(255,255,255,.85);--line:rgba(255,255,255,.55);--bw:1px;--radius:16px;--radius-lg:20px;--shadow:0 8px 30px rgba(60,100,150,.12);--track:rgba(255,255,255,.5);
+  --font-d:"Plus Jakarta Sans",sans-serif;--font-b:"Plus Jakarta Sans",sans-serif;--font-m:"JetBrains Mono",monospace;
+  --wt-d:800;
+}
+
+/* 34 · Lavender Mist / 薰衣草薄雾 · light */
+#stage[data-theme="lavender"]{
+  --bg:#f3f0fa;--bg2:#ebe6f6;--surface:#fbf9ff;--surface2:#f4f0fd;
+  --text:#332b4d;--dim:#6d6390;--faint:#a49bc2;
+  --accent:#8a76d4;--accent2:#b9a6e8;--on-accent:#fff;
+  --ok:#6faa8d;--warn:#c9a65e;--bad:#cf7d97;
+  --border:#e2dcf2;--line:#ebe6f6;--bw:1px;--radius:18px;--radius-lg:22px;--shadow:0 10px 30px rgba(120,100,180,.09);--track:#e9e3f6;
+  --font-d:"Fraunces",Georgia,serif;--font-b:"Manrope",sans-serif;--font-m:"IBM Plex Mono",monospace;
+  --fs-title:30px;--fs-big:44px;--wt-d:700;
+}
+
+/* 35 · Data-Ink Tufte / 极致数据墨水 · light */
+#stage[data-theme="tufte"]{
+  --bg:#fdfcf9;--bg2:#f7f5ef;--surface:#fff;--surface2:#faf8f2;
+  --text:#1a1a1a;--dim:#6a6a6a;--faint:#a8a8a8;
+  --accent:#b23a2e;--accent2:#1a1a1a;--on-accent:#fff;
+  --ok:#2f6b4f;--warn:#a8802f;--bad:#b23a2e;
+  --border:#d8d5cc;--line:#e6e3da;--bw:1px;--radius:0px;--radius-lg:0px;--shadow:none;--track:#ece9e0;
+  --font-d:"Instrument Serif","Songti SC",serif;--font-b:"Instrument Serif",Georgia,serif;--font-m:"IBM Plex Mono",monospace;
+  --fs-title:26px;--fs-big:38px;--fs-verdict:28px;--wt-d:400;
+}
+
+/* 36 · HUD Military / 军用抬头显示 · dark */
+#stage[data-theme="hud"]{
+  --bg:#0a1008;--bg2:#070c06;--surface:#0e170c;--surface2:#0b1309;
+  --text:#b8e88f;--dim:#7fae63;--faint:#4f7440;
+  --accent:#d8f25a;--accent2:#7fae63;--on-accent:#0a1008;
+  --ok:#b8e88f;--warn:#e8d25a;--bad:#e8735a;
+  --border:#3a5a2e;--line:#2b4523;--bw:1px;--radius:0px;--radius-lg:0px;--shadow:none;--track:#20381a;
+  --font-d:"IBM Plex Mono",monospace;--font-b:"IBM Plex Mono",monospace;--font-m:"IBM Plex Mono",monospace;
+  --fs-title:20px;--fs-big:32px;--wt-d:600;
+}
+
+/* 37 · Cyber Grid / 赛博细网格 · dark */
+#stage[data-theme="cyber"]{
+  --bg:#070d12;--bg2:#050a0e;--surface:#0c151c;--surface2:#0a1118;
+  --text:#cfe9f2;--dim:#7fa6b5;--faint:#4e7382;
+  --accent:#22d3a6;--accent2:#2b8fb8;--on-accent:#070d12;
+  --ok:#22d3a6;--warn:#d3b122;--bad:#e05a6a;
+  --border:#1c3a44;--line:#16303a;--bw:1px;--radius:2px;--radius-lg:3px;--shadow:none;--track:#122731;
+  --grid:rgba(34,211,166,.075);
+  --font-d:"JetBrains Mono",monospace;--font-b:"IBM Plex Mono",monospace;--font-m:"JetBrains Mono",monospace;
+  --fs-title:22px;--fs-big:34px;--wt-d:700;
+}
+
+/* 38 · Blueprint Technical / 工程制图 · light */
+#stage[data-theme="techdraw"]{
+  --bg:#f4f7f9;--bg2:#eaf0f4;--surface:transparent;--surface2:rgba(255,255,255,.5);
+  --text:#16384f;--dim:#4d6b80;--faint:#8aa4b5;
+  --accent:#0f6fa8;--accent2:#16384f;--on-accent:#fff;
+  --ok:#1f8a6b;--warn:#b8892f;--bad:#c0493f;
+  --border:#0f6fa8;--line:#b9cfdb;--bw:1px;--radius:0px;--radius-lg:0px;--shadow:none;--track:#dfeaf0;
+  --grid:rgba(15,111,168,.10);
+  --font-d:"IBM Plex Mono",monospace;--font-b:"IBM Plex Mono",monospace;--font-m:"IBM Plex Mono",monospace;
+  --fs-title:22px;--fs-big:34px;--wt-d:600;
+}
+
+/* 39 · Lab Instrument / 仪器面板 · dark */
+#stage[data-theme="lab"]{
+  --bg:#121417;--bg2:#0d0f11;--surface:#1a1d21;--surface2:#16191c;
+  --text:#e0e4e6;--dim:#99a2a7;--faint:#666e72;
+  --accent:#f2a03d;--accent2:#6fd0e0;--on-accent:#121417;
+  --ok:#7fd18a;--warn:#f2a03d;--bad:#e86a5a;
+  --border:#3a4046;--line:#2d3237;--bw:1px;--radius:2px;--radius-lg:3px;--shadow:none;--track:#292e33;
+  --font-d:"Space Mono",monospace;--font-b:"IBM Plex Mono",monospace;--font-m:"Space Mono",monospace;
+  --fs-title:20px;--fs-big:32px;--wt-d:700;
+}
+
+/* 40 · Circuit Board / 电路板 · dark */
+#stage[data-theme="circuit"]{
+  --bg:#08281c;--bg2:#062017;--surface:#0d3525;--surface2:#0a2c1f;
+  --text:#d5f0dc;--dim:#8ac4a0;--faint:#568a68;
+  --accent:#f0c04a;--accent2:#4ade80;--on-accent:#08281c;
+  --ok:#4ade80;--warn:#f0c04a;--bad:#ef7a6a;
+  --border:#2b6b4a;--line:#1f5639;--bw:1px;--radius:3px;--radius-lg:4px;--shadow:0 5px 16px rgba(0,0,0,.3);--track:#164230;
+  --grid:rgba(74,222,128,.075);
+  --font-d:"IBM Plex Mono",monospace;--font-b:"Manrope",sans-serif;--font-m:"JetBrains Mono",monospace;
+  --fs-title:22px;--fs-big:34px;--wt-d:600;
+}
+
+/* 41 · Quant Terminal / 彭博量化终端 · dark */
+#stage[data-theme="quant"]{
+  --bg:#0a0a0a;--bg2:#050505;--surface:#121212;--surface2:#0e0e0e;
+  --text:#ffb000;--dim:#c78a00;--faint:#8a6200;
+  --accent:#ffb000;--accent2:#ff7300;--on-accent:#0a0a0a;
+  --ok:#ffb000;--warn:#ff7300;--bad:#ff4d2e;
+  --border:#4a3500;--line:#3a2a00;--bw:1px;--radius:0px;--radius-lg:0px;--shadow:none;--track:#2e2100;
+  --font-d:"IBM Plex Mono",monospace;--font-b:"IBM Plex Mono",monospace;--font-m:"IBM Plex Mono",monospace;
+  --fs-title:20px;--fs-big:30px;--wt-d:600;
+}
+
+/* 42 · Magazine Serif / 杂志大衬线 · light */
+#stage[data-theme="magazine"]{
+  --bg:#fbf7f0;--bg2:#f3ece0;--surface:#fffdf8;--surface2:#f8f1e5;
+  --text:#1c1a18;--dim:#5b554c;--faint:#9a9185;
+  --accent:#c2452d;--accent2:#1c1a18;--on-accent:#fff;
+  --ok:#3f7052;--warn:#b08a35;--bad:#c2452d;
+  --border:#1c1a18;--line:#ddd3c2;--bw:1px;--radius:0px;--radius-lg:0px;--shadow:none;--track:#ebe1d0;
+  --font-d:"Fraunces",Georgia,serif;--font-b:"Instrument Serif","Songti SC",serif;--font-m:"IBM Plex Mono",monospace;
+  --fs-title:40px;--fs-big:50px;--fs-verdict:38px;--wt-d:900;--track-d:-.04em;
+}
+
+/* 43 · Newspaper Grid / 报纸密排 · light */
+#stage[data-theme="newspaper"]{
+  --bg:#f4f1e8;--bg2:#ece8dc;--surface:#faf7ee;--surface2:#f1ecdf;
+  --text:#1a1a18;--dim:#4d4b45;--faint:#8b877c;
+  --accent:#1a1a18;--accent2:#8b2b20;--on-accent:#fff;
+  --ok:#2f5b3f;--warn:#8a6a20;--bad:#8b2b20;
+  --border:#1a1a18;--line:#c9c3b2;--bw:1px;--radius:0px;--radius-lg:0px;--shadow:none;--track:#e0dacb;
+  --font-d:"Playfair Display",Georgia,serif;--font-b:"DM Serif Display",Georgia,serif;--font-m:"Courier New",monospace;
+  --fs-title:34px;--fs-big:44px;--fs-verdict:32px;--wt-d:900;
+}
+
+/* 44 · Zine Punk / 手工复印志 · light */
+#stage[data-theme="zine"]{
+  --bg:#efece2;--bg2:#e5e0d2;--surface:#fdfbf2;--surface2:#f2eee0;
+  --text:#111;--dim:#3d3d3d;--faint:#7a7a7a;
+  --accent:#e8112d;--accent2:#111;--on-accent:#fff;
+  --ok:#1f6b3f;--warn:#b07a10;--bad:#e8112d;
+  --border:#111;--line:#111;--bw:3px;--radius:0px;--radius-lg:0px;--shadow:none;--track:#dcd6c5;
+  --font-d:"Bricolage Grotesque",sans-serif;--font-b:"Space Mono",monospace;--font-m:"Space Mono",monospace;
+  --fs-title:30px;--fs-big:42px;--wt-d:800;--track-d:-.04em;
+}
+
+/* 45 · Swiss Poster / 瑞士海报 · light */
+#stage[data-theme="swissposter"]{
+  --bg:#e8e6df;--bg2:#dedbd2;--surface:#f5f3ec;--surface2:#ece9e0;
+  --text:#111;--dim:#4a4a4a;--faint:#8f8f8f;
+  --accent:#e2231a;--accent2:#111;--on-accent:#fff;
+  --ok:#146b45;--warn:#a8740c;--bad:#c0392b;
+  --border:#111;--line:#c8c4b8;--bw:2px;--radius:0px;--radius-lg:0px;--shadow:none;--track:#d6d2c6;
+  --font-d:"Archivo",sans-serif;--font-b:"Archivo",sans-serif;--font-m:"IBM Plex Mono",monospace;
+  --fs-title:44px;--fs-big:56px;--fs-verdict:42px;--wt-d:800;--track-d:-.05em;
+}
+
+/* 46 · Terracotta Earth / 陶土大地 · light */
+#stage[data-theme="terracotta"]{
+  --bg:#f2e6d9;--bg2:#e9d9c7;--surface:#faf0e4;--surface2:#f3e6d6;
+  --text:#4a3327;--dim:#7d6353;--faint:#ad9382;
+  --accent:#b9613c;--accent2:#6b7a52;--on-accent:#fff;
+  --ok:#6b7a52;--warn:#c29350;--bad:#b04a38;
+  --border:#d8c3ad;--line:#e3d2bd;--bw:1px;--radius:12px;--radius-lg:16px;--shadow:0 6px 20px rgba(120,70,40,.08);--track:#ecdcc8;
+  --font-d:"Fraunces",Georgia,serif;--font-b:"Manrope",sans-serif;--font-m:"IBM Plex Mono",monospace;
+  --fs-title:30px;--fs-big:44px;--wt-d:700;
+}
+
+/* 47 · Botanical Sage / 植物鼠尾草 · light */
+#stage[data-theme="botanical"]{
+  --bg:#f1f4ec;--bg2:#e8eee0;--surface:#fbfdf7;--surface2:#f2f7ea;
+  --text:#2c3a2c;--dim:#5d7059;--faint:#94a68d;
+  --accent:#5b7a52;--accent2:#8a9e6b;--on-accent:#fff;
+  --ok:#4d7a4f;--warn:#a68a45;--bad:#b05a4a;
+  --border:#d3ddc9;--line:#e0e8d7;--bw:1px;--radius:14px;--radius-lg:18px;--shadow:0 8px 26px rgba(70,100,60,.08);--track:#e6eddd;
+  --font-d:"Instrument Serif","Songti SC",serif;--font-b:"Manrope",sans-serif;--font-m:"IBM Plex Mono",monospace;
+  --fs-title:30px;--fs-big:44px;--wt-d:400;
+}
+
+/* 48 · Ocean Deep / 深海 · dark */
+#stage[data-theme="ocean"]{
+  --bg:#062433;--bg2:#041a26;--surface:rgba(9,52,71,.72);--surface2:rgba(7,40,55,.7);
+  --text:#e4f4f7;--dim:#a2c6d0;--faint:#6d97a3;
+  --accent:#3fd0c9;--accent2:#6fa8dc;--on-accent:#062433;
+  --ok:#52d6a8;--warn:#d9b45e;--bad:#e57c86;
+  --border:rgba(90,180,190,.28);--line:rgba(90,180,190,.18);--bw:1px;--radius:14px;--radius-lg:18px;--shadow:0 10px 30px rgba(0,0,0,.3);--track:rgba(90,180,190,.16);
+  --glow:0 0 26px rgba(63,208,201,.28);
+  --font-d:"Plus Jakarta Sans",sans-serif;--font-b:"Plus Jakarta Sans",sans-serif;--font-m:"JetBrains Mono",monospace;
+  --wt-d:800;
+}
+
+/* 49 · 中式水墨 / 宣纸朱砂 · light */
+#stage[data-theme="inkcn"]{
+  --bg:#f2ede2;--bg2:#e9e2d3;--surface:#faf6ec;--surface2:#f1e9d9;
+  --text:#23211d;--dim:#5d574a;--faint:#98907e;
+  --accent:#a8322a;--accent2:#3a4540;--on-accent:#fff;
+  --ok:#4a6b52;--warn:#a6832f;--bad:#a8322a;
+  --border:#8d8674;--line:#d8cfbb;--bw:1px;--radius:0px;--radius-lg:0px;--shadow:none;--track:#e4dac6;
+  --font-d:"Songti SC","STSong","SimSun","Noto Serif CJK SC",serif;
+  --font-b:"Songti SC","STSong","SimSun","Noto Serif CJK SC",serif;
+  --font-m:"IBM Plex Mono",monospace;
+  --fs-title:32px;--fs-big:44px;--fs-verdict:32px;--wt-d:700;--track-d:.08em;
+}
+
+/* 50 · 极简和风 / 明朝体与朱赤 · light */
+#stage[data-theme="japan"]{
+  --bg:#f7f5f0;--bg2:#efede6;--surface:#fdfcf8;--surface2:#f4f2eb;
+  --text:#1f2220;--dim:#5d625c;--faint:#9ba09a;
+  --accent:#b4462f;--accent2:#2f3b38;--on-accent:#fff;
+  --ok:#4c6b58;--warn:#9a7c42;--bad:#b4462f;
+  --border:#1f2220;--line:#dcd8ce;--bw:1px;--radius:0px;--radius-lg:0px;--shadow:none;--track:#e8e4da;
+  --font-d:"Yu Mincho","Songti SC","STSong",serif;
+  --font-b:"Hiragino Sans","PingFang SC","Microsoft YaHei",sans-serif;
+  --font-m:"IBM Plex Mono",monospace;
+  --fs-title:30px;--fs-big:42px;--wt-d:400;--track-d:.04em;
+}
+

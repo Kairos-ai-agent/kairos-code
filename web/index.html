@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <!--
+      Content Security Policy (review batch ③ / frontend injection surface).
+
+      Shipped as a meta tag rather than an HTTP header: the packaged app is a
+      static index.html served by the local Python process, with no edge proxy
+      to set response headers. A meta CSP cannot express frame-ancestors,
+      report-to / report-uri or sandbox (header-only), and it is defence in
+      depth on top of the sanitisation in MermaidRenderer, not a substitute.
+
+      Why these sources (removing any of them breaks a real code path):
+        * style-src 'unsafe-inline' — React styles elements with inline
+          style={{...}} attributes throughout the app, and this very file has
+          an inline <style> splash block.
+        * script-src 'unsafe-inline' — REQUIRED BY VITE DEV: @vitejs/plugin-react
+          injects an inline module script (the React-Refresh preamble) into
+          index.html. The production bundle does not need it.
+        * script-src carries NO remote origin: mermaid is an npm dependency
+          (package.json, pinned 10.9.1) loaded by MermaidRenderer through a
+          dynamic import(), so Vite emits it as a local async chunk. It used
+          to be a runtime <script> from cdn.jsdelivr.net — which forced that
+          origin into script-src (no SRI possible) and made every plan
+          diagram fail on an offline / firewalled machine, e.g. the packaged
+          EXE. There is deliberately no CDN entry to re-add: the app talks to
+          127.0.0.1 and nothing else.
+        * connect-src 'self' ws: wss: — REST /api, the /ws/collaboration
+          socket, and Vite's HMR websocket.
+        * img-src data: blob: — screenshot and QR blobs; media-src blob: data:
+          — synthesized speech played via new Audio(createObjectURL(blob)).
+        * script-src-attr 'none' — no code uses inline on* handler attributes
+          (React uses synthetic events), so this blocks a classic XSS sink.
+        * object-src 'none', base-uri 'self', form-action 'self' — cheap
+          hardening against injection and exfiltration.
+
+      TRADE-OFF / NOT COVERED: one meta applies to BOTH `vite dev` and the
+      built app. Proper dev-vs-prod injection needs transformIndexHtml in
+      vite.config.ts or a build transform, both outside this batch's file
+      ownership (vite.config.ts / package.json are owned by the main
+      reviewer). Consequently 'unsafe-inline' stays in script-src for
+      production too (the kairos-prod-csp Vite plugin strips it at build
+      time). Also uncovered: frame-src (falls back to 'self'),
+      worker-src (no workers in use), frame-ancestors / report-to / sandbox
+      (header-only).
+    -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' ws: wss:; media-src 'self' blob: data:; object-src 'none'; base-uri 'self'; form-action 'self'" />
+    <!-- R38.6 §34: Kairos brand mark. Multi-size so the browser picks the
+         best match for tabs / bookmarks / PWA install — and so the *window*
+         icon the desktop shell shows in the Windows taskbar is drawn from a
+         256px source instead of being upscaled from 16px (which is what made
+         it look soft). PNG first: Chromium prefers the largest PNG frame for
+         the taskbar / Alt-Tab icon; the .ico stays last as the legacy
+         fallback. -->
+    <link rel="icon" type="image/png" sizes="256x256" href="/branding/favicon-256.png" />
+    <link rel="icon" type="image/png" sizes="96x96" href="/branding/favicon-96.png" />
+    <link rel="icon" type="image/png" sizes="48x48" href="/branding/favicon-48.png" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/branding/favicon-32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/branding/favicon-16.png" />
+    <link rel="icon" type="image/x-icon" href="/branding/favicon.ico" />
+    <link rel="apple-touch-icon" sizes="128x128" href="/branding/kairos-icon-128.png" />
+    <link rel="apple-touch-icon" sizes="256x256" href="/branding/kairos-icon-256.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#171717" />
+    <title>Kairos Code</title>
+
+    <!--
+      Startup surface (before React mounts).
+
+      Why this exists: the packaged EXE opens a browser window the moment the
+      port is listening, but the app bundle is ~1.8 MB of JS and the first paint
+      waits for it. The entry used to be a bare `<div id="root">`, so a
+      double-click showed a **blank white page** for a second or two — and on a
+      cold start (first run, MCP servers warming up) for considerably longer.
+      A white flash is the one thing that makes a local app feel broken.
+
+      Constraints it is built to:
+        * no JavaScript -- it must paint before any module is parsed, and it
+          must not be able to throw;
+        * no network -- the packaged app may be offline and the splash must not
+          add a request that can hang;
+        * it removes itself the instant React mounts, via `:not(:empty)` on the
+          root, so there is no timer to get out of sync with reality;
+        * if the app never mounts, the splash stays and says something true
+          ("still starting") rather than pretending to be the app.
+    -->
+    <style>
+      #kairos-splash {
+        position: fixed;
+        /* Four sides, not the `inset` shorthand: IE11 (the only browser on
+           stock Server 2012 R2) does not understand `inset` and would collapse
+           the splash to zero height — a white screen with no explanation. */
+        top: 0; right: 0; bottom: 0; left: 0;
+        z-index: 2147483647;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 22px;
+        margin: 0;
+        background: #171717;
+        color: #e8e6e3;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei",
+                     "PingFang SC", "Hiragino Sans GB", Roboto, sans-serif;
+        -webkit-font-smoothing: antialiased;
+        user-select: none;
+      }
+      /* React renders into #root; the first child means "the app is here". */
+      #root:not(:empty) + #kairos-splash {
+        display: none;
+      }
+      #kairos-splash .mark {
+        width: 64px;
+        height: 64px;
+        border-radius: 16px;
+        opacity: 0.96;
+      }
+      #kairos-splash .wordmark {
+        font-size: 15px;
+        font-weight: 600;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: #f5f3f0;
+      }
+      #kairos-splash .status {
+        font-size: 13px;
+        line-height: 1.6;
+        color: #8a8681;
+        text-align: center;
+      }
+      /* Indeterminate bar: calmer than a spinner, and it never implies a
+         percentage it cannot know. */
+      #kairos-splash .track {
+        position: relative;
+        width: 168px;
+        height: 2px;
+        overflow: hidden;
+        border-radius: 2px;
+        background: #2a2a2a;
+      }
+      #kairos-splash .track::after {
+        content: "";
+        position: absolute;
+        top: 0; right: 0; bottom: 0; left: 0;
+        width: 40%;
+        border-radius: inherit;
+        background: linear-gradient(90deg, transparent, #d97757, transparent);
+        animation: kairos-sweep 1.35s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+      }
+      @keyframes kairos-sweep {
+        from { transform: translateX(-120%); }
+        to   { transform: translateX(320%); }
+      }
+      @media (prefers-color-scheme: light) {
+        #kairos-splash { background: #faf9f7; color: #1f1d1a; }
+        #kairos-splash .wordmark { color: #1f1d1a; }
+        #kairos-splash .status { color: #6b6660; }
+        #kairos-splash .track { background: #e6e2dc; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #kairos-splash .track::after { animation: none; width: 100%; opacity: 0.5; }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <div id="kairos-splash" role="status" aria-live="polite">
+      <img class="mark" src="/branding/kairos-icon-128.png" alt="" width="64" height="64" />
+      <div class="wordmark">Kairos Code</div>
+      <div class="track" id="kairos-splash-track" aria-hidden="true"></div>
+      <div class="status" id="kairos-splash-status">
+        正在启动本地服务…<br />
+        首次启动需要多等几秒
+      </div>
+    </div>
+    <script src="/legacy-browser-check.js"></script>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

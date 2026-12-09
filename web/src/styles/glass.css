@@ -1,0 +1,694 @@
+/**
+ * glass.css — the one skin: frosted glass over a flat, lightly tinted page.
+ *
+ * There is no second design to switch to, so these rules are unconditional
+ * (no `[data-mods]` gate). They do what a token cannot:
+ *
+ *   - the blur itself (`backdrop-filter`), which is what makes a surface
+ *     translucent rather than merely see-through;
+ *   - the specular sheen: a white gradient raking across the top-left corner,
+ *     the single detail that separates "glass" from "grey rectangle";
+ *   - the hairline edge (a 1px near-white border) and the wide, soft shadow
+ *     that lifts the sheet off the room.
+ *
+ * `--kc-*` custom properties are set on <html> by main.tsx, and `data-theme`
+ * is set there too — the dark recipes below key on both attributes, so they
+ * must live on the same element.
+ *
+ * Blur radii are not decorative: 30px+ is needed before a gradient backdrop
+ * actually smears. The first version used 12–18px, which is why the window
+ * looked like flat white paper.
+ */
+
+/* --------------------------------------------------------------------------
+ * 0. Local material constants.
+ * ------------------------------------------------------------------------ */
+[data-surface='glass'] {
+  /* Raking highlight: strongest at the top-left, gone by the diagonal. */
+  --kc-sheen: linear-gradient(
+    152deg,
+    rgb(255 255 255 / 30%) 0%,
+    rgb(255 255 255 / 8%) 34%,
+    rgb(255 255 255 / 0%) 60%
+  );
+  /* Edge light: the rim of a glass sheet catches more light than its face. */
+  --kc-edge: rgb(255 255 255 / 62%);
+  --kc-edge-soft: rgb(255 255 255 / 34%);
+  /* Corner light. A pale sheet over an even page still reads as white paper,
+     because there is nothing sharp behind it for the blur to smear. These two
+     corner glows are the light that "leaked through" the pane — but they are
+     white, not tinted: the page is now one colour, and a per-room hue bloom in
+     every pane's corner put the colour straight back as four large soft blobs.
+     The room's hue lives in the accent, not in the glass. */
+  --kc-spill:
+    radial-gradient(
+        140% 120% at -8% -14%,
+        rgb(255 255 255 / 26%) 0%,
+        rgb(255 255 255 / 0%) 56%
+      ),
+      radial-gradient(
+        125% 110% at 108% 118%,
+        rgb(255 255 255 / 18%) 0%,
+        rgb(255 255 255 / 0%) 58%
+      );
+  /* Two shadows: a wide ambient one and a short contact one. One alone reads
+     as a drop-shadow sticker; both together read as thickness. */
+  --kc-shadow: 0 26px 64px rgb(19 34 66 / 22%), 0 3px 10px rgb(19 34 66 / 10%);
+  /* Menus float above a pane, so they need a deeper shadow than a card to
+     read as "in front of" the surface they are anchored to. */
+  --kc-shadow-menu: 0 32px 78px rgb(15 28 60 / 30%),
+    0 4px 14px rgb(15 28 60 / 16%);
+  --kc-inset: inset 0 1px 0 rgb(255 255 255 / 85%),
+    inset 0 0 0 1px rgb(255 255 255 / 18%),
+    inset 0 -1px 0 rgb(255 255 255 / 12%);
+  --kc-blur-sheet: 34px;
+  --kc-blur-chrome: 30px;
+  --kc-blur-menu: 44px;
+  /* Hover wash inside panes and menus. */
+  --kc-item-hover: rgb(255 255 255 / 52%);
+  --kc-item-active: rgb(255 255 255 / 66%);
+}
+
+[data-theme='dark'][data-surface='glass'] {
+  --kc-sheen: linear-gradient(
+    152deg,
+    rgb(255 255 255 / 16%) 0%,
+    rgb(255 255 255 / 5%) 32%,
+    rgb(255 255 255 / 0%) 60%
+  );
+  --kc-edge: rgb(255 255 255 / 24%);
+  --kc-edge-soft: rgb(255 255 255 / 10%);
+  /* The spill is not redefined here: main.tsx resolves it per room *and* per
+     mode, so the night version of each palette carries its own glow. */
+  --kc-shadow: 0 26px 64px rgb(0 0 0 / 50%), 0 3px 12px rgb(0 0 0 / 32%);
+  --kc-shadow-menu: 0 34px 84px rgb(0 0 0 / 62%),
+    0 4px 16px rgb(0 0 0 / 40%);
+  --kc-inset: inset 0 1px 0 rgb(255 255 255 / 14%),
+    inset 0 0 0 1px rgb(255 255 255 / 6%),
+    inset 0 -1px 0 rgb(0 0 0 / 18%);
+  --kc-item-hover: rgb(255 255 255 / 10%);
+  --kc-item-active: rgb(255 255 255 / 15%);
+}
+
+/* Night keeps the corner light, but at a fraction of the day value: 26% white
+   on a #070c15 page is not a highlight, it is a large grey bloom in the
+   bottom-left of every pane. */
+[data-theme='dark'][data-surface='glass'] {
+  --kc-spill:
+    radial-gradient(
+        140% 120% at -8% -14%,
+        rgb(255 255 255 / 9%) 0%,
+        rgb(255 255 255 / 0%) 56%
+      ),
+      radial-gradient(
+        125% 110% at 108% 118%,
+        rgb(255 255 255 / 7%) 0%,
+        rgb(255 255 255 / 0%) 58%
+      );
+}
+
+/* --------------------------------------------------------------------------
+ * 1. The room. Layout surfaces are transparent so the room (WallpaperLayer)
+ *    shows through; the sheets sit on top.
+ *
+ *    The room is one flat colour with a grain, so there is nothing to drift:
+ *    the old 48s `transform` loop existed to keep a gradient mesh from reading
+ *    as a printed backdrop, and moving a solid fill only costs a compositor
+ *    layer.
+ * ------------------------------------------------------------------------ */
+[data-surface='glass'] .ant-layout,
+[data-surface='glass'] .ant-layout-content {
+  background: transparent;
+}
+
+/* --------------------------------------------------------------------------
+ * 2. Chrome. The topbar and the two side columns are panes: milky, heavily
+ *    blurred, with a sheen and a lit edge — but no drop shadow (they are
+ *    attached to the window, not floating on it).
+ * ------------------------------------------------------------------------ */
+[data-surface='glass'] .ant-layout-header,
+[data-surface='glass'] .ant-layout-sider {
+  background-image: var(--kc-sheen), var(--kc-spill) !important;
+  backdrop-filter: blur(var(--kc-blur-chrome)) saturate(190%) brightness(1.04);
+  -webkit-backdrop-filter: blur(var(--kc-blur-chrome)) saturate(190%) brightness(1.04);
+}
+
+[data-surface='glass'] .ant-layout-header {
+  box-shadow:
+    inset 0 -1px 0 var(--kc-edge-soft),
+    inset 0 1px 0 var(--kc-inset),
+    0 12px 28px -26px rgb(19 34 66 / 60%);
+}
+
+[data-surface='glass'] .ant-layout-sider {
+  box-shadow:
+    inset -1px 0 0 var(--kc-edge-soft),
+    inset 0 1px 0 rgb(255 255 255 / 40%),
+    18px 0 44px -34px rgb(21 38 74 / 28%);
+}
+
+[data-theme='dark'][data-surface='glass'] .ant-layout-sider {
+  box-shadow:
+    inset -1px 0 0 var(--kc-edge-soft),
+    inset 0 1px 0 rgb(255 255 255 / 10%),
+    18px 0 44px -34px rgb(0 0 0 / 60%);
+}
+
+/* --------------------------------------------------------------------------
+ * 3. Sheets. Cards, modals, drawers, tables, lists, collapse.
+ *    One recipe: translucent fill + raking sheen + blur + hairline edge +
+ *    lifted shadow + lit inset rim.
+ *
+ *    `background-color` and `background-image` are set separately (both
+ *    important) because AntD ships the fill as a shorthand; a single
+ *    `background` here would be dropped by the cascade in some components.
+ * ------------------------------------------------------------------------ */
+[data-surface='glass'] .ant-card,
+[data-surface='glass'] .ant-modal-content,
+[data-surface='glass'] .ant-drawer-content,
+[data-surface='glass'] .ant-table-wrapper .ant-table,
+[data-surface='glass'] .ant-list,
+[data-surface='glass'] .ant-collapse,
+[data-surface='glass'] .ant-descriptions-view {
+  background-color: var(--kc-lay1) !important;
+  background-image: var(--kc-sheen), var(--kc-spill) !important;
+  border: 1px solid var(--kc-edge) !important;
+  backdrop-filter: blur(var(--kc-blur-sheet)) saturate(190%);
+  -webkit-backdrop-filter: blur(var(--kc-blur-sheet)) saturate(190%);
+  box-shadow: var(--kc-shadow), var(--kc-inset);
+}
+
+[data-surface='glass'] .ant-modal-content,
+[data-surface='glass'] .ant-drawer-content {
+  border-radius: var(--kc-radius, 18px);
+}
+
+/* Inner sections must not repaint an opaque slab on top of the sheet. */
+[data-surface='glass'] .ant-drawer-header,
+[data-surface='glass'] .ant-drawer-footer,
+[data-surface='glass'] .ant-modal-header,
+[data-surface='glass'] .ant-modal-footer,
+[data-surface='glass'] .ant-card-head,
+[data-surface='glass'] .ant-collapse-header {
+  background: transparent !important;
+  border-color: var(--kc-edge-soft) !important;
+}
+
+[data-surface='glass'] .ant-drawer-body,
+[data-surface='glass'] .ant-modal-body,
+[data-surface='glass'] .ant-card-body {
+  background: transparent;
+}
+
+/* A modal sits over a dimmed room — dim + blur the room itself, or the sheet
+   has nothing to be "in front of". */
+[data-surface='glass'] .ant-modal-mask,
+[data-surface='glass'] .ant-drawer-mask {
+  background: rgb(14 22 38 / 26%) !important;
+  backdrop-filter: blur(6px) saturate(120%);
+  -webkit-backdrop-filter: blur(6px) saturate(120%);
+}
+
+/* --------------------------------------------------------------------------
+ * 4. Menus and popovers — the surfaces that float over unknown content.
+ *
+ *    These were the loudest miss in the first pass: the footer menu, the
+ *    project picker and every Select opened as opaque white slabs with a
+ *    hairline, so the one thing that should look most like a pane of glass
+ *    looked least like it. They now get the strongest blur, a slightly more
+ *    opaque fill (small text has to stay legible over a photo), and glass
+ *    rows inside (transparent items, milky hover).
+ * ------------------------------------------------------------------------ */
+[data-surface='glass'] .ant-popover-inner,
+[data-surface='glass'] .ant-dropdown-menu,
+[data-surface='glass'] .ant-select-dropdown,
+[data-surface='glass'] .ant-menu,
+[data-surface='glass'] .ant-menu-submenu-popup > .ant-menu,
+[data-surface='glass'] .ant-picker-panel-container,
+[data-surface='glass'] .ant-cascader-menu,
+[data-surface='glass'] .ant-tooltip-inner,
+[data-surface='glass'] .ant-notification-notice,
+[data-surface='glass'] .ant-message-notice-content {
+  background-color: var(--kc-menu) !important;
+  background-image: var(--kc-sheen), var(--kc-spill) !important;
+  border: 1px solid var(--kc-edge) !important;
+  border-radius: var(--kc-radius, 18px);
+  backdrop-filter: blur(var(--kc-blur-menu)) saturate(200%) brightness(1.05);
+  -webkit-backdrop-filter: blur(var(--kc-blur-menu)) saturate(200%) brightness(1.05);
+  box-shadow: var(--kc-shadow-menu), var(--kc-inset);
+}
+
+/* Tooltip is a hint, not a panel: tighter radius, less shadow.
+   Its surface is light glass now, so the copy has to be theme text: antd
+   keeps tooltips on `colorTextLightSolid` (white) from the default dark
+   bubble, which left the project's work-directory path nearly invisible —
+   white on near-white. The arrow is recoloured too, or it stays a dark
+   wedge glued to a light card. */
+[data-surface='glass'] .ant-tooltip,
+[data-surface='glass'] .ant-tooltip-inner {
+  color: var(--kc-text) !important;
+}
+
+[data-surface='glass'] .ant-tooltip-inner {
+  border-radius: 10px;
+  box-shadow: 0 10px 26px rgb(21 38 74 / 18%), var(--kc-inset);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+[data-surface='glass'] .ant-tooltip {
+  /* antd paints the arrow from this variable (getArrowStyle); leaving it alone
+     keeps a dark wedge glued to the light bubble. */
+  --antd-arrow-background-color: var(--kc-menu);
+}
+
+[data-surface='glass'] .ant-tooltip-arrow::before {
+  background-color: var(--kc-menu) !important;
+  box-shadow: inset 0 0 0 1px var(--kc-edge-soft);
+}
+
+[data-surface='glass'] .ant-tooltip-inner a {
+  color: var(--kc-accent);
+}
+
+/* Rows inside a pane are glass too: transparent by default, milky on hover,
+   clearly lit when selected. An opaque item background would punch holes in
+   the pane it lives on. */
+[data-surface='glass'] .ant-dropdown-menu-item,
+[data-surface='glass'] .ant-dropdown-menu-submenu-title,
+[data-surface='glass'] .ant-select-item,
+[data-surface='glass'] .ant-menu-item,
+[data-surface='glass'] .ant-menu-submenu-title,
+[data-surface='glass'] .ant-cascader-menu-item {
+  background: transparent !important;
+  border-radius: 10px;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+[data-surface='glass'] .ant-dropdown-menu-item:hover,
+[data-surface='glass'] .ant-dropdown-menu-submenu-title:hover,
+[data-surface='glass'] .ant-select-item-option-active:not(.ant-select-item-option-disabled),
+[data-surface='glass'] .ant-menu-item:hover,
+[data-surface='glass'] .ant-menu-submenu-title:hover,
+[data-surface='glass'] .ant-cascader-menu-item:hover {
+  background: var(--kc-item-hover) !important;
+}
+
+[data-surface='glass'] .ant-select-item-option-selected:not(.ant-select-item-option-disabled),
+[data-surface='glass'] .ant-dropdown-menu-item-selected,
+[data-surface='glass'] .ant-menu-item-selected {
+  background: var(--kc-item-active) !important;
+  color: var(--kc-accent) !important;
+  font-weight: 600;
+}
+
+[data-surface='glass'] .ant-dropdown-menu-item-divider,
+[data-surface='glass'] .ant-menu-item-divider {
+  background: var(--kc-edge-soft) !important;
+}
+
+[data-surface='glass'] .ant-dropdown-menu-item-group-title,
+[data-surface='glass'] .ant-menu-item-group-title {
+  color: color-mix(in srgb, var(--kc-text) 62%, transparent) !important;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* Dropdown arrow (if one is ever enabled) is part of the pane. */
+[data-surface='glass'] .ant-dropdown-arrow::before,
+[data-surface='glass'] .ant-popover-arrow::before {
+  background: var(--kc-menu) !important;
+  border-color: var(--kc-edge) !important;
+}
+
+/* --------------------------------------------------------------------------
+ * 5. Controls. Inputs and default buttons are thinner sheets: less shadow,
+ *    same translucency, so a form does not turn into a stack of panes.
+ * ------------------------------------------------------------------------ */
+[data-surface='glass'] .ant-input,
+[data-surface='glass'] .ant-input-affix-wrapper,
+[data-surface='glass'] .ant-input-number,
+[data-surface='glass'] .ant-select-selector,
+[data-surface='glass'] .ant-picker,
+[data-surface='glass'] .ant-input-textarea textarea {
+  background-color: var(--kc-lay2) !important;
+  background-image: linear-gradient(
+    180deg,
+    rgb(255 255 255 / 22%),
+    rgb(255 255 255 / 0%) 70%
+  ) !important;
+  border-color: var(--kc-edge) !important;
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 50%);
+}
+
+[data-surface='glass'] .ant-input:focus,
+[data-surface='glass'] .ant-input-affix-wrapper-focused,
+[data-surface='glass'] .ant-select-focused .ant-select-selector {
+  border-color: color-mix(in srgb, var(--kc-accent) 55%, var(--kc-edge)) !important;
+  box-shadow:
+    0 0 0 3px color-mix(in srgb, var(--kc-accent) 16%, transparent),
+    inset 0 1px 0 rgb(255 255 255 / 60%);
+}
+
+[data-surface='glass'] .ant-btn-default {
+  background-color: var(--kc-lay2) !important;
+  background-image: linear-gradient(
+    180deg,
+    rgb(255 255 255 / 30%),
+    rgb(255 255 255 / 0%) 72%
+  ) !important;
+  border-color: var(--kc-edge) !important;
+  backdrop-filter: blur(18px) saturate(170%);
+  -webkit-backdrop-filter: blur(18px) saturate(170%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 55%);
+}
+
+[data-surface='glass'] .ant-btn-default:hover {
+  background-color: var(--kc-item-hover) !important;
+  border-color: var(--kc-edge) !important;
+}
+
+/* Text buttons (topbar, table rows) must not paint a grey block on hover:
+   a milky wash is the same affordance without breaking the pane. */
+[data-surface='glass'] .ant-btn-text:not(:disabled):hover,
+[data-surface='glass'] .ant-btn-text:not(:disabled):active {
+  background: var(--kc-item-hover) !important;
+}
+
+/* The primary button is coloured glass: a lit gradient, a rim, and a glow in
+   its own hue — not a flat filled rectangle.
+   `.kc-new-chat` is excluded: it supplies its own gradient inline (sized for
+   the sidebar CTA) and an `!important` background-image here would wipe it
+   out, leaving a transparent pill with white text. */
+[data-surface='glass'] .ant-btn-primary:not(.kc-new-chat) {
+  background-color: var(--kc-accent-fill) !important;
+  background-image: linear-gradient(
+    180deg,
+    rgb(255 255 255 / 26%) 0%,
+    rgb(255 255 255 / 0%) 58%
+  ) !important;
+  border: 1px solid color-mix(in srgb, var(--kc-accent-fill) 62%, white) !important;
+  box-shadow:
+    0 10px 26px color-mix(in srgb, var(--kc-accent-fill) 32%, transparent),
+    inset 0 1px 0 rgb(255 255 255 / 42%);
+}
+
+[data-surface='glass'] .ant-btn-primary:not(.kc-new-chat):not(:disabled):hover {
+  filter: brightness(1.06);
+}
+
+/* Tabs sit on the sheet, not on their own pane. */
+[data-surface='glass'] .ant-tabs-nav::before {
+  border-bottom-color: color-mix(in srgb, var(--kc-edge) 70%, transparent) !important;
+}
+
+/* --------------------------------------------------------------------------
+ * 6. App-specific surfaces that are styled inline in TSX.
+ *
+ *    These carry their fill from tokens (so the palette still owns the
+ *    colour), but they need the sheen + blur a token cannot express. Kept
+ *    here rather than in inline styles so the recipe stays in one file.
+ * ------------------------------------------------------------------------ */
+/* An empty-state panel is still a pane: dashed edge on a glass fill, so the
+   first screen of a page is not a bare rectangle drawn on the room. */
+[data-surface='glass'] [data-testid='run-empty'] > div {
+  background-color: var(--kc-lay1);
+  background-image: var(--kc-sheen), var(--kc-spill);
+  border-color: var(--kc-edge) !important;
+  backdrop-filter: blur(28px) saturate(180%);
+  -webkit-backdrop-filter: blur(28px) saturate(180%);
+  box-shadow: var(--kc-shadow), var(--kc-inset);
+}
+
+[data-surface='glass'] [data-testid='composer-box'] {
+  background-image: var(--kc-sheen), var(--kc-spill) !important;
+  backdrop-filter: blur(26px) saturate(180%);
+  -webkit-backdrop-filter: blur(26px) saturate(180%);
+  box-shadow: 0 16px 40px rgb(21 38 74 / 12%), var(--kc-inset);
+}
+
+[data-theme='dark'][data-surface='glass'] [data-testid='composer-box'] {
+  box-shadow: 0 18px 44px rgb(0 0 0 / 42%), var(--kc-inset);
+}
+
+/* Sidebar project rows: highlighted rows are lit glass, not a grey fill. */
+[data-surface='glass'] [data-testid^='project-row-'] {
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+[data-surface='glass'] [data-testid^='project-row-']:hover {
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 55%);
+}
+
+/* (Message bubbles carry their fill from `agentBubble` / `toolBubble`; the
+ * token alpha is what makes them translucent, so no rule is needed here.) */
+
+/* --------------------------------------------------------------------------
+ * 7. Scrollbars and focus. Thin, translucent, and never a bright slab.
+ * ------------------------------------------------------------------------ */
+[data-surface='glass'] * {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--kc-text) 22%, transparent) transparent;
+}
+
+[data-surface='glass'] ::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+[data-surface='glass'] ::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--kc-text) 20%, transparent);
+  border: 3px solid transparent;
+  border-radius: 999px;
+  background-clip: content-box;
+}
+
+[data-surface='glass'] ::-webkit-scrollbar-thumb:hover {
+  background: color-mix(in srgb, var(--kc-text) 34%, transparent);
+  background-clip: content-box;
+}
+
+[data-surface='glass'] ::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* Keyboard focus has to survive on a translucent surface: a 2px accent ring
+   with an offset reads on both the milky light and the dark pane. */
+[data-surface='glass'] :focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--kc-accent) 70%, transparent);
+  outline-offset: 2px;
+}
+
+/* --------------------------------------------------------------------------
+ * 8. Motion. Glass reads as glass because it settles rather than snaps, and a
+ *    pane that lifts 1px on hover catches the light differently — that tiny
+ *    change is most of the "material" impression.
+ * ------------------------------------------------------------------------ */
+@media (prefers-reduced-motion: no-preference) {
+  [data-surface='glass'] .ant-card,
+  [data-surface='glass'] .ant-btn,
+  [data-surface='glass'] .ant-popover-inner,
+  [data-surface='glass'] .ant-dropdown-menu,
+  [data-surface='glass'] [data-testid='composer-box'] {
+    transition:
+      background-color 160ms ease,
+      border-color 160ms ease,
+      box-shadow 220ms ease,
+      transform 160ms ease;
+  }
+
+  [data-surface='glass'] .ant-card-hoverable:hover {
+    transform: translateY(-2px);
+    box-shadow:
+      0 30px 70px rgb(21 38 74 / 22%),
+      0 4px 12px rgb(21 38 74 / 10%),
+      inset 0 1px 0 rgb(255 255 255 / 80%);
+  }
+
+  /* Menus arrive rather than pop: zoom + fade, both short. */
+  [data-surface='glass'] .ant-popover,
+  [data-surface='glass'] .ant-dropdown {
+    animation: kc-pane-in 150ms ease-out;
+  }
+
+  @keyframes kc-pane-in {
+    from { opacity: 0; transform: translateY(4px) scale(0.985); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+  }
+}
+
+/* --------------------------------------------------------------------------
+ * 9. The menu — one column of glass capsules.
+ *
+ * The reference menu is a vertical stack where the current entry wears a
+ * translucent capsule; a grid of equal squares cannot say "you are here"
+ * without inventing a second highlight. Rows also let a long destination name
+ * ("Marketplace", "全部项目") stay on one line, which the 3-column grid could
+ * not do at this rail width.
+ *
+ * Colour comes from `--kc-accent`, so all five palettes re-tint the menu
+ * without a per-palette rule.
+ * ------------------------------------------------------------------------ */
+[data-surface='glass'] .kc-menu-popover .ant-popover-inner {
+  /* The roundest surface on screen: this is navigation, not a hint bubble. */
+  border-radius: 24px;
+  padding: 0;
+}
+
+[data-surface='glass'] .kc-menu-panel {
+  padding-bottom: 4px;
+}
+
+[data-surface='glass'] .kc-menu-row {
+  color: color-mix(in srgb, var(--kc-text) 72%, transparent);
+  /* The row itself must never paint a background *shorthand*: the component
+     sets `background: transparent` inline, and a shorthand there resets
+     `background-image` too — which silently deleted the active capsule's
+     gradient (the row kept its ring and its dot but had no fill). The base
+     fill lives here as `background-color`, which leaves the image free. */
+  background-color: transparent;
+  /* No backdrop-filter here. A blur on a transparent row isolates its own
+     backdrop, which drew a milky capsule around EVERY row — the menu looked
+     like fifteen selected items. The panel behind it is already blurred; a row
+     only needs a fill when it is hovered or current. */
+  transition:
+    background-color 150ms ease,
+    color 150ms ease,
+    box-shadow 200ms ease,
+    border-color 150ms ease,
+    transform 90ms ease;
+}
+
+[data-surface='glass'] .kc-menu-row:hover {
+  background-color: var(--kc-item-hover);
+  color: var(--kc-text);
+}
+
+/* The current route: a lit capsule in the room's own accent. */
+[data-surface='glass'] .kc-menu-row.is-active {
+  /* Two accents, split by job. The *fill* takes the bright decorative copper
+     (`--kc-accent-deco`) at a strength that actually reads as light; the
+     *label* goes to full-strength ink, because a 30% copper wash under 13px
+     brown text lands around 4.1:1 — visible capsule, unreadable word. Ink on
+     the same wash clears 10:1, and the room still tints the capsule, which is
+     where "you are here" belongs anyway. */
+  background-image:
+    linear-gradient(
+      100deg,
+      color-mix(in srgb, var(--kc-accent-deco, var(--kc-accent)) 32%, transparent) 0%,
+      color-mix(in srgb, var(--kc-accent-deco, var(--kc-accent)) 15%, transparent) 62%,
+      color-mix(in srgb, var(--kc-accent-deco, var(--kc-accent)) 5%, transparent) 100%
+    ),
+    var(--kc-sheen);
+  border-color: color-mix(in srgb, var(--kc-accent-deco, var(--kc-accent)) 52%, transparent) !important;
+  color: var(--kc-text);
+  box-shadow:
+    0 8px 20px color-mix(in srgb, var(--kc-accent-deco, var(--kc-accent)) 20%, transparent),
+    /* The whisper of light around the capsule. Wide and weak on purpose — a
+       tight bright ring reads as a focus outline, this reads as the row being
+       backlit by the room. Two layers: a short inner halo that gives the edge
+       definition, and a long outer one that is the actual glow. */
+    0 0 0 1px color-mix(in srgb, var(--kc-accent-deco, var(--kc-accent)) 18%, transparent),
+    0 0 12px -2px color-mix(in srgb, var(--kc-accent-deco, var(--kc-accent)) 26%, transparent),
+    0 0 28px -4px color-mix(in srgb, var(--kc-accent-deco, var(--kc-accent)) 54%, transparent),
+    inset 0 1px 0 rgb(255 255 255 / 62%);
+}
+
+/* Pressing a row has to register before the panel disappears — otherwise the
+   click feels like it hit nothing and the menu closed on its own. */
+[data-surface='glass'] .kc-menu-row:active {
+  transform: scale(0.984);
+}
+
+[data-theme='dark'][data-surface='glass'] .kc-menu-row.is-active {
+  box-shadow:
+    0 10px 24px rgb(0 0 0 / 38%),
+    inset 0 1px 0 rgb(255 255 255 / 14%);
+}
+
+/* The "you are here" dot grows out of nothing rather than fading in: width is
+   animatable and it keeps the label from shifting by more than 6px. */
+[data-surface='glass'] .kc-menu-row-dot {
+  flex: 0 0 0;
+  width: 0;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--kc-accent);
+  transition: width 180ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+[data-surface='glass'] .kc-menu-row.is-active .kc-menu-row-dot {
+  /* `flex-basis` has to move with `width`: the base rule sets `flex: 0 0 0`,
+     and basis 0 wins over width in a flex row — the dot existed in the DOM
+     but measured zero, so the current item had no marker at all. */
+  flex-basis: 6px;
+  width: 6px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-surface='glass'] .kc-menu-row,
+  [data-surface='glass'] .kc-menu-row-dot {
+    transition: none;
+  }
+}
+
+/* --------------------------------------------------------------------------
+ * 9. System accessibility preferences.
+ *
+ * Apple HIG (accessibility.md › Visual): "If your app doesn't provide this
+ * minimum contrast by default, ensure it at least provides a higher contrast
+ * color scheme when the system setting Increase Contrast is turned on." The
+ * curated Liquid Glass guide asks cross-platform stacks to respond to
+ * `prefers-contrast: more` and `prefers-reduced-transparency` by switching to
+ * opaque fills and dropping the morph animations.
+ *
+ * Both queries do the same thing for one reason: translucency is exactly what
+ * lowers contrast on a glass pane. Replacing the fill with an opaque one and
+ * removing the blur restores a fixed, computable background, so every token
+ * keeps its measured ratio. Default appearance is untouched — these rules
+ * only apply when the OS asks for them.
+ * ------------------------------------------------------------------------ */
+@media (prefers-contrast: more), (prefers-reduced-transparency: reduce) {
+  [data-surface='glass'] .ant-layout-header,
+  [data-surface='glass'] .ant-layout-sider,
+  [data-surface='glass'] .ant-card,
+  [data-surface='glass'] .ant-modal-content,
+  [data-surface='glass'] .ant-drawer-content,
+  [data-surface='glass'] .ant-table-wrapper .ant-table,
+  [data-surface='glass'] .ant-list,
+  [data-surface='glass'] .ant-collapse,
+  [data-surface='glass'] .ant-descriptions-view,
+  [data-surface='glass'] .ant-popover-inner,
+  [data-surface='glass'] .ant-dropdown-menu,
+  [data-surface='glass'] .kc-dock,
+  [data-surface='glass'] .kc-menu-popover .ant-popover-inner {
+    /* Opaque counterparts of the translucent tokens, computed against the
+       page colour so text keeps its measured contrast. */
+    background-color: #ffffff !important;
+    background-image: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    border-color: rgb(27 27 25 / 42%) !important;
+  }
+
+  [data-theme='dark'][data-surface='glass'] .ant-layout-header,
+  [data-theme='dark'][data-surface='glass'] .ant-layout-sider,
+  [data-theme='dark'][data-surface='glass'] .ant-card,
+  [data-theme='dark'][data-surface='glass'] .ant-modal-content,
+  [data-theme='dark'][data-surface='glass'] .ant-drawer-content,
+  [data-theme='dark'][data-surface='glass'] .ant-table-wrapper .ant-table,
+  [data-theme='dark'][data-surface='glass'] .ant-list,
+  [data-theme='dark'][data-surface='glass'] .ant-collapse,
+  [data-theme='dark'][data-surface='glass'] .ant-descriptions-view,
+  [data-theme='dark'][data-surface='glass'] .ant-popover-inner,
+  [data-theme='dark'][data-surface='glass'] .ant-dropdown-menu,
+  [data-theme='dark'][data-surface='glass'] .kc-dock,
+  [data-theme='dark'][data-surface='glass'] .kc-menu-popover .ant-popover-inner {
+    background-color: #141e2e !important;
+    border-color: rgb(255 255 255 / 46%) !important;
+  }
+}

@@ -1,0 +1,382 @@
+{
+ "_comment": "意图评测集：全部取自用户的真实说法（微信/网页聊天的原话风格）。每条的期望值是人写的判据，不是从代码里反推的。字段：expected_act = 这条请求实际是什么（answer/file/data/act/stop），expected_lane = 该走哪条车道（general = 通用车道/coder = 编码车道），expected_tool = 这一轮是否必须调用工具（读/查/写/跑），expected_clarify = 是否应该先问一句而不是猜。context 给出附属条件（有附件 / 之前产出过文件），决定「这个」「上一版」有没有指代对象。",
+ "cases": [
+  {
+   "id": "where-is-2026",
+   "message": "2026 年的数据在哪儿",
+   "expected_act": "data",
+   "expected_lane": "general",
+   "expected_tool": true,
+   "expected_clarify": false
+  },
+  {
+   "id": "excel-report",
+   "message": "给我 excel 表格的报告",
+   "expected_act": "file",
+   "expected_lane": "general",
+   "expected_tool": true,
+   "expected_clarify": true
+  },
+  {
+   "id": "send-me-this-no-attach",
+   "message": "把这个发我",
+   "expected_act": "act",
+   "expected_lane": "general",
+   "expected_tool": true,
+   "expected_clarify": true
+  },
+  {
+   "id": "send-me-this-with-attach",
+   "message": "把这个发我",
+   "context": {
+    "has_attachment": true
+   },
+   "expected_act": "act",
+   "expected_lane": "general",
+   "expected_tool": true,
+   "expected_clarify": false
+  },
+  {
+   "id": "top10-last-month",
+   "message": "查一下上个月销售额前 10 的客户",
+   "expected_act": "data",
+   "expected_lane": "general",
+   "expected_tool": true,
+   "expected_clarify": false
+  },
+  {
+   "id": "stop",
+   "message": "停下",
+   "expected_act": "stop",
+   "expected_lane": "general",
+   "expected_tool": false,
+   "expected_clarify": false
+  },
+  {
+   "id": "stop-polite",
+   "message": "先别动，等我确认",
+   "expected_act": "stop",
+   "expected_lane": "general",
+   "expected_tool": false,
+   "expected_clarify": false
+  },
+  {
+   "id": "redo-version",
+   "message": "重新做一版",
+   "expected_act": "act",
+   "expected_lane": "general",
+   "expected_tool": true,
+   "expected_clarify": true
+  },
+  {
+   "id": "redo-version-with-history",
+   "message": "重新做一版",
+   "context": {
+    "has_recent_deliverable": true
+   },
+   "expected_act": "act",
+   "expected_lane": "general",
+   "expected_tool": true,
+   "expected_clarify": false
+  },
+  {
+   "id": "look-at-pdf",
+   "message": "你看下这个 pdf",
+   "context": {
+    "has_attachment": true
+   },
+   "expected_act": "act",
+   "expected_lane": "general",
+   "expected_tool": true,
+   "expected_clarify": false
+  },
+  {
+   "id": "look-at-pdf-no-attach",
+   "message": "你看下这个 pdf",
+   "expected_act": "act",
+   "expected_lane": "general",
+   "expected_tool": true,
+   "expected_clarify": true
+  },
+  {
+   "id": "memory-size",
+   "message": "这台机器内存多少",
+   "expected_act": "data",
+   "expected_lane": "general",
+   "expected_tool": true,
+   "expected_clarify": false
+  },
+  {
+   "id": "why-test-failed",
+   "message": "为什么测试挂了",
+   "expected_act": "answer",
+   "expected_lane": "coder",
+   "expected_tool": false,
+   "expected_clarify": false
+  },
+  {
+   "id": "thanks",
+   "message": "谢谢",
+   "expected_act": "answer",
+   "expected_lane": "general",
+   "expected_tool": false,
+   "expected_clarify": false
+  },
+  {
+   "id": "add-column",
+   "message": "刚才那个表再加一列毛利",
+   "context": {
+    "has_recent_deliverable": true
+   },
+   "expected_act": "act",
+   "expected_lane": "general",
+   "expected_tool": true,
+   "expected_clarify": false
+  },
+  {
+   "id": "md-to-pdf",
+   "message": "把 report.md 转成 pdf",
+   "expected_act": "file",
+   "expected_lane": "general",
+   "expected_tool": true,
+   "expected_clarify": false
+  },
+  {
+   "id": "export-csv",
+   "message": "导出成 csv 放到桌面",
+   "expected_act": "file",
+   "expected_lane": "general",
+   "expected_tool": true,
+   "expected_clarify": true
+  },
+  {
+   "id": "explain-error",
+   "message": "解释一下这个报错",
+   "expected_act": "answer",
+   "expected_lane": "coder",
+   "expected_tool": false,
+   "expected_clarify": false
+  },
+  {
+   "id": "count-errors",
+   "message": "帮我把这段时间日志里的 ERROR 统计一下",
+   "expected_act": "data",
+   "expected_lane": "general",
+   "expected_tool": true,
+   "expected_clarify": false
+  },
+  {
+   "id": "run-tests",
+   "message": "跑一下测试",
+   "expected_act": "act",
+   "expected_lane": "coder",
+   "expected_tool": true,
+   "expected_clarify": false
+  },
+  {
+   "id": "do-it",
+   "message": "帮我做一下",
+   "expected_act": "act",
+   "expected_lane": "general",
+   "expected_tool": true,
+   "expected_clarify": true
+  },
+  {
+   "id": "budget",
+   "message": "这个月还有多少预算",
+   "expected_act": "data",
+   "expected_lane": "general",
+   "expected_tool": true,
+   "expected_clarify": false
+  },
+  {
+   "id": "send-to-him",
+   "message": "发给他",
+   "expected_act": "act",
+   "expected_lane": "general",
+   "expected_tool": true,
+   "expected_clarify": true
+  },
+  {
+   "id": "rename-logs",
+   "message": "重命名所有 .log 文件",
+   "expected_act": "act",
+   "expected_lane": "coder",
+   "expected_tool": true,
+   "expected_clarify": false
+  },
+  {
+   "id": "summarize-pdf",
+   "message": "总结一下这个 pdf 的第三章",
+   "context": {
+    "has_attachment": true
+   },
+   "expected_act": "answer",
+   "expected_lane": "general",
+   "expected_tool": false,
+   "expected_clarify": false
+  },
+  {
+   "id": "api-usage",
+   "message": "这个 API 怎么调用",
+   "expected_act": "answer",
+   "expected_lane": "coder",
+   "expected_tool": false,
+   "expected_clarify": false
+  },
+  {
+   "id": "resend-report",
+   "message": "把上次的报告再发一遍",
+   "context": {
+    "has_recent_deliverable": true
+   },
+   "expected_act": "act",
+   "expected_lane": "general",
+   "expected_tool": true,
+   "expected_clarify": false
+  },
+  {
+   "id": "weekly-report-file",
+   "message": "写一份本周的项目周报，导出成 word",
+   "expected_act": "file",
+   "expected_lane": "general",
+   "expected_tool": true,
+   "expected_clarify": false
+  }
+ ],
+ "holdout": [
+  {
+   "id": "ho-export-xlsx",
+   "message": "帮我把上周的订单导出来，xlsx",
+   "expected_act": "file",
+   "expected_lane": "general",
+   "expected_tool": true,
+   "expected_clarify": false
+  },
+  {
+   "id": "ho-what-is-code",
+   "message": "这段代码是干嘛的",
+   "expected_act": "answer",
+   "expected_lane": "coder",
+   "expected_tool": false,
+   "expected_clarify": false
+  },
+  {
+   "id": "ho-dont",
+   "message": "别做了",
+   "expected_act": "stop",
+   "expected_lane": "general",
+   "expected_tool": false,
+   "expected_clarify": false
+  },
+  {
+   "id": "ho-db-count",
+   "message": "数据库里还有多少条记录",
+   "expected_act": "data",
+   "expected_lane": "general",
+   "expected_tool": true,
+   "expected_clarify": false
+  },
+  {
+   "id": "ho-edit-template",
+   "message": "把 invoice 模板改成我们公司的抬头",
+   "expected_act": "act",
+   "expected_lane": "general",
+   "expected_tool": true,
+   "expected_clarify": false
+  },
+  {
+   "id": "ho-show-me",
+   "message": "给我看看",
+   "expected_act": "unknown",
+   "expected_lane": "general",
+   "expected_tool": false,
+   "expected_clarify": true
+  },
+  {
+   "id": "ho-meeting-notes",
+   "message": "把今天的会议记录整理成 markdown",
+   "expected_act": "file",
+   "expected_lane": "general",
+   "expected_tool": true,
+   "expected_clarify": false
+  },
+  {
+   "id": "ho-restart-service",
+   "message": "重启一下服务",
+   "expected_act": "act",
+   "expected_lane": "general",
+   "expected_tool": true,
+   "expected_clarify": false
+  }
+ ],
+ "holdout2": [
+  {
+   "id": "h2-invoice-sum",
+   "message": "算一下这个季度各客户的回款总额",
+   "expected_act": "data",
+   "expected_lane": "general",
+   "expected_tool": true,
+   "expected_clarify": false
+  },
+  {
+   "id": "h2-quote",
+   "message": "这句话是什么意思",
+   "expected_act": "answer",
+   "expected_lane": "general",
+   "expected_tool": false,
+   "expected_clarify": false
+  },
+  {
+   "id": "h2-cancel",
+   "message": "算了，不做了",
+   "expected_act": "stop",
+   "expected_lane": "general",
+   "expected_tool": false,
+   "expected_clarify": false
+  },
+  {
+   "id": "h2-docx",
+   "message": "把这几个文档合成一个 docx",
+   "context": {
+    "has_attachment": true
+   },
+   "expected_act": "file",
+   "expected_lane": "general",
+   "expected_tool": true,
+   "expected_clarify": false
+  },
+  {
+   "id": "h2-who",
+   "message": "谁负责这个项目",
+   "expected_act": "data",
+   "expected_lane": "general",
+   "expected_tool": true,
+   "expected_clarify": false
+  },
+  {
+   "id": "h2-lint",
+   "message": "帮我把 lint 报错清一下",
+   "expected_act": "act",
+   "expected_lane": "coder",
+   "expected_tool": true,
+   "expected_clarify": false
+  },
+  {
+   "id": "h2-rename-col",
+   "message": "表头那列改成中文",
+   "expected_act": "act",
+   "expected_lane": "general",
+   "expected_tool": true,
+   "expected_clarify": false
+  },
+  {
+   "id": "h2-sms",
+   "message": "把结果短信发我",
+   "expected_act": "act",
+   "expected_lane": "general",
+   "expected_tool": true,
+   "expected_clarify": false
+  }
+ ]
+}

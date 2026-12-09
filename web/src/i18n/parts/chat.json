@@ -1,0 +1,365 @@
+{
+  "chat.composer.attach": {
+    "zh": "添加附件",
+    "en": "Attach file"
+  },
+  "chat.composer.attachDisabled": {
+    "zh": "请先选择项目或文件夹",
+    "en": "Pick a project or folder first"
+  },
+  "chat.composer.attachHint": {
+    "zh": "添加附件 — 任意格式。保存到项目中，Coder 可直接读取。",
+    "en": "Attach files — any format. Saved to the project and readable by the Coder."
+  },
+  "chat.composer.disabledPlaceholder": {
+    "zh": "请先选择项目或文件夹，再开始对话",
+    "en": "Pick a project or folder to start chatting"
+  },
+  "chat.composer.footerHint": {
+    "zh": "Enter 发送 · Shift+Enter 换行 · 📎 拖拽 / 粘贴 / 点回形针上传任意格式文件",
+    "en": "Enter to send · Shift+Enter for newline · 📎 drag, paste, or click the paperclip to attach any file"
+  },
+  "chat.composer.fullAccess": {
+    "zh": "全权访问",
+    "en": "Full access"
+  },
+  "chat.composer.fullAccessConfirm": {
+    "zh": "开启全权访问？agent 将能读写任意路径（含工作目录之外）。",
+    "en": "Turn on full access? The agent will then be able to read and write any path, including outside the working directory."
+  },
+  "chat.composer.fullAccessReadFailed": {
+    "zh": "读取全权访问状态失败，请检查后端连接。",
+    "en": "Could not read the full-access state — check the backend connection."
+  },
+  "chat.composer.fullAccessTip": {
+    "zh": "关闭工具沙箱：允许 agent 读写工作目录之外的路径。全局生效。",
+    "en": "Disables the tool sandbox: lets the agent read and write paths outside the working directory. Applies globally."
+  },
+  "chat.composer.fullAccessWriteFailed": {
+    "zh": "保存全权访问设置失败，已恢复原状态。",
+    "en": "Could not save the full-access setting — reverted to the previous state."
+  },
+  "chat.composer.intentChat": {
+    "zh": "聊天",
+    "en": "Chat"
+  },
+  "chat.composer.intentChatTip": {
+    "zh": "自动识别为聊天 — 单轮回复",
+    "en": "Auto-classified as chat — single-turn reply"
+  },
+  "chat.composer.intentTask": {
+    "zh": "任务",
+    "en": "Task"
+  },
+  "chat.composer.intentTaskTip": {
+    "zh": "自动识别为任务 — Coder ↔ Reviewer 完整循环",
+    "en": "Auto-classified as task — full Coder ↔ Reviewer loop"
+  },
+  "chat.composer.modelTipPrefix": {
+    "zh": "正在使用",
+    "en": "Using"
+  },
+  "chat.composer.modelTipSuffix": {
+    "zh": "— 点击可在设置中修改。",
+    "en": "— click to change in Settings."
+  },
+  "chat.composer.needProject": {
+    "zh": "先选一个项目或文件夹，再上传附件。",
+    "en": "Pick a project or folder before uploading attachments."
+  },
+  "chat.composer.placeholder": {
+    "zh": "输入消息 — 智能体将自动判断走聊天（单轮回复）还是任务（完整循环）。",
+    "en": "Type a message — the agent will route to chat (single reply) or task (full loop) automatically."
+  },
+  "chat.composer.removeAttachment": {
+    "zh": "移除 {name}",
+    "en": "Remove {name}"
+  },
+  "chat.composer.stop": { "zh": "停止生成", "en": "Stop generating" },
+  "chat.composer.send": {
+    "zh": "发送",
+    "en": "Send"
+  },
+  "chat.composer.dictate": {
+    "zh": "语音输入",
+    "en": "Dictate"
+  },
+  "chat.composer.dictateStop": {
+    "zh": "停止语音输入",
+    "en": "Stop dictating"
+  },
+  "chat.composer.sendAsChat": {
+    "zh": "以聊天发送（单轮回复）",
+    "en": "Send as chat (single-turn reply)"
+  },
+  "chat.composer.sendAsTask": {
+    "zh": "以任务发送（Coder ↔ Reviewer 完整循环）",
+    "en": "Send as task (full Coder ↔ Reviewer loop)"
+  },
+  "chat.composer.uploadFailed": {
+    "zh": "附件上传失败，请重试。",
+    "en": "Attachment upload failed — please try again."
+  },
+  "chat.composer.uploading": {
+    "zh": "上传中… ({n})",
+    "en": "Uploading… ({n})"
+  },
+  "chat.thread.approved": {
+    "zh": "已通过",
+    "en": "Approved"
+  },
+  "chat.status.thinking": {
+    "zh": "正在思考…",
+    "en": "Thinking…"
+  },
+  "chat.status.tool": {
+    "zh": "正在执行 {tool}…",
+    "en": "Running {tool}…"
+  },
+  "chat.status.taskProgress": {
+    "zh": "第 {steps} 步 · 最近 {tool}",
+    "en": "step {steps} · last {tool}"
+  },
+  "chat.status.turnOf": {
+    "zh": "第 {turn}/{total} 轮",
+    "en": "turn {turn}/{total}"
+  },
+  "chat.status.turnOnly": {
+    "zh": "第 {turn} 轮",
+    "en": "turn {turn}"
+  },
+  "chat.status.waitingModel": {
+    "zh": "正在等 {model} 的首个响应 · 已 {time}",
+    "en": "waiting for {model} · {time}"
+  },
+  "chat.status.pausedWait": {
+    "zh": "暂停时正在等 {model}（已 {time} 无返回）",
+    "en": "paused while waiting for {model} ({time} with no reply)"
+  },
+  "chat.status.taskElapsed": {
+    "zh": "已用 {time}",
+    "en": "{time} elapsed"
+  },
+  "chat.status.taskSilent": {
+    "zh": "已 {s} 秒无输出",
+    "en": "no output for {s}s"
+  },
+  "chat.status.taskSlow": {
+    "zh": "模型响应偏慢；超过 {limit} 秒会自动暂停并保留进度，可随时继续",
+    "en": "Slow model — after {limit}s the task pauses itself and keeps its progress so you can resume"
+  },
+  "chat.thread.expandResult": {
+    "zh": "点击展开返回结果（{n} 字符）",
+    "en": "Show result ({n} chars)"
+  },
+  "chat.thread.thinkingRole": {
+    "zh": "思考",
+    "en": "Thinking"
+  },
+  "chat.thread.toolResultRole": {
+    "zh": "结果 · {tool}",
+    "en": "result · {tool}"
+  },
+  "chat.thread.changesRequested": {
+    "zh": "要求修改",
+    "en": "Changes requested"
+  },
+  "chat.thread.empty": {
+    "zh": "发送一条消息，开始循环。",
+    "en": "Send a message to start the loop."
+  },
+  "chat.thread.roleReviewer": {
+    "zh": "审查员",
+    "en": "Reviewer"
+  },
+  "chat.thread.score": {
+    "zh": "评分 {n}",
+    "en": "Score {n}"
+  },
+  "chat.thread.thinking": {
+    "zh": "思考过程（点击展开）",
+    "en": "Thinking (click to expand)"
+  },
+  "chat.thread.toolLabel": {
+    "zh": "工具 · {tool}",
+    "en": "tool · {tool}"
+  },
+  "chat.thread.viewPretty": {
+    "zh": "美化",
+    "en": "Pretty"
+  },
+  "chat.thread.viewRaw": {
+    "zh": "原始",
+    "en": "Raw"
+  },
+  "chat.process.summary": {
+    "zh": "过程 · {n} 步 · {time}",
+    "en": "Process · {n} step(s) · {time}"
+  },
+  "chat.process.failedSteps": {
+    "zh": "{n} 步失败",
+    "en": "{n} failed"
+  },
+  "chat.process.thinkingStep": {
+    "zh": "思考",
+    "en": "thinking"
+  },
+  "chat.process.recovered": {
+    "zh": "已恢复",
+    "en": "recovered"
+  },
+  "chat.process.tool.fileRead": { "zh": "读取文件", "en": "Read file" },
+  "chat.process.tool.fileWrite": { "zh": "写入文件", "en": "Write file" },
+  "chat.process.tool.fileEditReplace": { "zh": "编辑文件", "en": "Edit file" },
+  "chat.process.tool.multiEdit": { "zh": "批量编辑", "en": "Multi-edit files" },
+  "chat.process.tool.grep": { "zh": "搜索内容", "en": "Search content" },
+  "chat.process.tool.find": { "zh": "查找文件", "en": "Find files" },
+  "chat.process.tool.codeSearch": { "zh": "检索代码", "en": "Code search" },
+  "chat.process.tool.terminal": { "zh": "执行命令", "en": "Run command" },
+  "chat.process.tool.pythonRun": { "zh": "运行 Python", "en": "Run Python" },
+  "chat.process.tool.webfetch": { "zh": "抓取网页", "en": "Fetch page" },
+  "chat.process.tool.websearch": { "zh": "网络搜索", "en": "Web search" },
+  "chat.process.tool.browser": { "zh": "操作浏览器", "en": "Use browser" },
+  "chat.process.tool.git": { "zh": "Git 操作", "en": "Git operation" },
+  "chat.process.tool.docRead": { "zh": "读取文档", "en": "Read document" },
+  "chat.process.tool.docSearch": { "zh": "检索文档", "en": "Search documents" },
+  "chat.process.tool.makeDocument": { "zh": "生成文档", "en": "Create document" },
+  "chat.process.tool.xlsxRead": { "zh": "读取表格", "en": "Read spreadsheet" },
+  "chat.process.tool.dataAnalyze": { "zh": "分析数据", "en": "Analyze data" },
+  "chat.process.tool.checkpoint": { "zh": "保存进度", "en": "Save checkpoint" },
+  "chat.process.tool.historySearch": { "zh": "查询历史", "en": "Search history" },
+  "chat.process.tool.writeTodos": { "zh": "记录计划", "en": "Write plan" },
+  "chat.process.tool.computerUse": { "zh": "操控电脑", "en": "Use computer" },
+  "chat.process.tool.outputRefGet": { "zh": "读取大输出", "en": "Read output" },
+  "chat.process.tool.spawnSubagent": { "zh": "委派子任务", "en": "Delegate sub-agent" },
+  "chat.process.tool.subagentStatus": { "zh": "查询子任务", "en": "Check sub-agent" },
+  "chat.process.tool.subagentResult": { "zh": "获取子任务结果", "en": "Sub-agent result" },
+  "chat.process.running": {
+    "zh": "进行中…",
+    "en": "running…"
+  },
+  "chat.process.noResult": {
+    "zh": "无输出",
+    "en": "no output"
+  },
+  "chat.subagent.background": {
+    "zh": "后台运行中",
+    "en": "Running in background"
+  },
+  "chat.subagent.handle": {
+    "zh": "handle：{handle}",
+    "en": "handle: {handle}"
+  },
+  "chat.subagent.pollHint": {
+    "zh": "子代理结束后，用 subagent_status / subagent_result 取回结果。",
+    "en": "When it finishes, use subagent_status / subagent_result to collect the result."
+  },
+  "chat.thread.tokenUsage": {
+    "zh": "这条回复消耗的 token 数",
+    "en": "Tokens spent on this reply"
+  },
+  "chat.thread.tokensUsed": {
+    "zh": "{n} tokens",
+    "en": "{n} tokens"
+  },
+  "chat.thread.jumpToBottom": {
+    "zh": "回到底部",
+    "en": "Jump to latest"
+  },
+  "chat.artifacts.title": {
+    "zh": "交付清单 · {n} 个文件",
+    "en": "Delivered files · {n}"
+  },
+  "chat.artifacts.openFolder": {
+    "zh": "在文件夹中打开",
+    "en": "Open in folder"
+  },
+  "chat.artifacts.openFolderName": {
+    "zh": "打开 {name} 所在文件夹",
+    "en": "Open the folder containing {name}"
+  },
+  "chat.artifacts.openFolderFailed": {
+    "zh": "打不开文件夹：这台机器上找不到可用的文件管理器，或该文件已被移走。",
+    "en": "Could not open the folder — no file manager answered, or the file has moved."
+  },
+  "chat.artifacts.download": {
+    "zh": "下载",
+    "en": "Download"
+  },
+  "chat.artifacts.downloadName": {
+    "zh": "下载 {name}",
+    "en": "Download {name}"
+  },
+  "chat.artifacts.preview": {
+    "zh": "预览",
+    "en": "Preview"
+  },
+  "chat.artifacts.hidePreview": {
+    "zh": "收起预览",
+    "en": "Hide preview"
+  },
+  "chat.artifacts.previewLoading": {
+    "zh": "正在加载预览…",
+    "en": "Loading preview…"
+  },
+  "chat.artifacts.previewFailed": {
+    "zh": "预览加载失败，请下载后查看。",
+    "en": "Could not load the preview — download the file instead."
+  },
+  "chat.artifacts.reviewSummary": {
+    "zh": "已核对 {done} / {total}",
+    "en": "Checked {done} / {total}"
+  },
+  "chat.artifacts.present": {
+    "zh": "已核对",
+    "en": "ready"
+  },
+  "chat.artifacts.presentTitle": {
+    "zh": "非空文件，可预览或下载核对",
+    "en": "Non-empty file — preview or download to check it."
+  },
+  "chat.artifacts.emptyFile": {
+    "zh": "空文件",
+    "en": "empty"
+  },
+  "chat.artifacts.emptyFileTitle": {
+    "zh": "大小为 0，请确认是否有意生成",
+    "en": "Zero bytes — check whether this was intentional."
+  },
+  "chat.artifacts.emptyHint": {
+    "zh": "有 {n} 个空文件，请确认是否有意",
+    "en": "{n} empty file(s) — please confirm."
+  },
+  "chat.artifacts.copyAll": {
+    "zh": "复制路径",
+    "en": "Copy paths"
+  },
+  "chat.turn.workedFor": {
+    "zh": "用时 {time}",
+    "en": "Worked for {time}"
+  },
+  "chat.turn.steps": {
+    "zh": "{n} 步",
+    "en": "{n} steps"
+  },
+  "chat.process.expand": {
+    "zh": "展开",
+    "en": "Expand"
+  },
+  "chat.process.collapse": {
+    "zh": "收起",
+    "en": "Collapse"
+  },
+  "chat.process.moreLines": {
+    "zh": "… 还有 {n} 行",
+    "en": "… {n} more lines"
+  },
+  "chat.process.viewOutput": {
+    "zh": "查看输出",
+    "en": "View output"
+  },
+  "chat.thread.viewCode": {
+    "zh": "查看代码 · {n} 行",
+    "en": "View code ({n} lines)"
+  }
+}

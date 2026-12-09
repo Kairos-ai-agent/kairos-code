@@ -1,0 +1,29 @@
+{
+  "current": "v1.0.3",
+  "history": [
+    {
+      "version": "v1.0.0",
+      "date": "2026-11-19",
+      "note": "migrated verbatim from inline SYSTEM_PROMPT",
+      "eval_baseline": null
+    },
+    {
+      "version": "v1.0.1",
+      "date": "2026-11-24",
+      "note": "act-first: replace plan-before-execute with internal write_todos; drop what's-next invitation",
+      "eval_baseline": null
+    },
+    {
+      "version": "v1.0.2",
+      "date": "2026-11-27",
+      "note": "execution-intent hardening: report-only replies are never a valid answer; plan mode is explicit-only and cannot override an execution request",
+      "eval_baseline": null
+    },
+    {
+      "version": "v1.0.3",
+      "date": "2026-11-28",
+      "note": "external prompt patterns: explicit consent channels, read-only explore subagents, rejected-call behaviour, memory presentation and stall recovery",
+      "eval_baseline": null
+    }
+  ]
+}

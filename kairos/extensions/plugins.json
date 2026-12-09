@@ -1,0 +1,126 @@
+{
+  "version": 2,
+  "comment": "R38.6.3: comprehensive plugin registry. 20 plugins across Anthropic official, EveryInc (compound-engineering), wshobson workflows.",
+  "plugins": [
+    {
+      "name": "frontend-design",
+      "marketplace": "anthropics/claude-code",
+      "install": "npx claude-plugins install @anthropics/claude-code/frontend-design",
+      "description": "Anthropic's official frontend-design plugin (10k+ downloads)."
+    },
+    {
+      "name": "document-skills",
+      "marketplace": "anthropics/anthropic-agent-skills",
+      "install": "npx claude-plugins install @anthropics/anthropic-agent-skills/document-skills",
+      "description": "Excel / Word / PowerPoint / PDF skills in one plugin. 148k downloads."
+    },
+    {
+      "name": "code-review",
+      "marketplace": "anthropics/claude-code",
+      "install": "npx claude-plugins install @anthropics/claude-code/code-review",
+      "description": "Automated PR review with confidence scoring. 4k downloads."
+    },
+    {
+      "name": "feature-dev",
+      "marketplace": "anthropics/claude-code",
+      "install": "npx claude-plugins install @anthropics/claude-code/feature-dev",
+      "description": "Specialized agents for exploration, architecture, quality review. 3.8k downloads."
+    },
+    {
+      "name": "pr-review-toolkit",
+      "marketplace": "anthropics/claude-code",
+      "install": "npx claude-plugins install @anthropics/claude-code/pr-review-toolkit",
+      "description": "Specialized PR review agents for tests, error handling, type design, simplification."
+    },
+    {
+      "name": "security-guidance",
+      "marketplace": "anthropics/claude-code",
+      "install": "npx claude-plugins install @anthropics/claude-code/security-guidance",
+      "description": "Security reminder hook for command injection, XSS, unsafe code patterns."
+    },
+    {
+      "name": "compound-engineering",
+      "marketplace": "EveryInc/every-marketplace",
+      "install": "npx claude-plugins install @EveryInc/every-marketplace/compound-engineering",
+      "description": "29 agents + 22 commands + 19 skills. The most comprehensive 'smart-team' plugin."
+    },
+    {
+      "name": "python-development",
+      "marketplace": "wshobson/claude-code-workflows",
+      "install": "npx claude-plugins install @wshobson/claude-code-workflows/python-development",
+      "description": "Modern Python: 3.12+, Django, FastAPI, async."
+    },
+    {
+      "name": "javascript-typescript",
+      "marketplace": "wshobson/claude-code-workflows",
+      "install": "npx claude-plugins install @wshobson/claude-code-workflows/javascript-typescript",
+      "description": "JS / TS development with ES6+, Node."
+    },
+    {
+      "name": "backend-development",
+      "marketplace": "wshobson/claude-code-workflows",
+      "install": "npx claude-plugins install @wshobson/claude-code-workflows/backend-development",
+      "description": "Backend API design, GraphQL, Temporal orchestration."
+    },
+    {
+      "name": "kubernetes-devops",
+      "marketplace": "wshobson/claude-code-workflows",
+      "install": "npx claude-plugins install @wshobson/claude-code-workflows/kubernetes-devops",
+      "description": "K8s manifests, Helm charts, ArgoCD, observability."
+    },
+    {
+      "name": "aws-serverless",
+      "marketplace": "wshobson/claude-code-workflows",
+      "install": "npx claude-plugins install @wshobson/claude-code-workflows/aws-serverless",
+      "description": "Lambda, API Gateway, DynamoDB, SAM/CDK."
+    },
+    {
+      "name": "terraform-infrastructure",
+      "marketplace": "wshobson/claude-code-workflows",
+      "install": "npx claude-plugins install @wshobson/claude-code-workflows/terraform-infrastructure",
+      "description": "Terraform modules, state management, plan/apply."
+    },
+    {
+      "name": "testing-qa",
+      "marketplace": "wshobson/claude-code-workflows",
+      "install": "npx claude-plugins install @wshobson/claude-code-workflows/testing-qa",
+      "description": "Unit / integration / e2e test patterns."
+    },
+    {
+      "name": "security-pro",
+      "marketplace": "wshobson/claude-code-workflows",
+      "install": "npx claude-plugins install @wshobson/claude-code-workflows/security-pro",
+      "description": "OWASP, SAST, DAST, secrets scanning."
+    },
+    {
+      "name": "code-architecture",
+      "marketplace": "wshobson/claude-code-workflows",
+      "install": "npx claude-plugins install @wshobson/claude-code-workflows/code-architecture",
+      "description": "Clean architecture, DDD, hexagonal patterns."
+    },
+    {
+      "name": "data-engineering",
+      "marketplace": "wshobson/claude-code-workflows",
+      "install": "npx claude-plugins install @wshobson/claude-code-workflows/data-engineering",
+      "description": "ETL pipelines, dbt, Spark, warehouse modeling."
+    },
+    {
+      "name": "ml-ops",
+      "marketplace": "wshobson/claude-code-workflows",
+      "install": "npx claude-plugins install @wshobson/claude-code-workflows/ml-ops",
+      "description": "Model training, evaluation, deployment, monitoring."
+    },
+    {
+      "name": "documentation-generator",
+      "marketplace": "EveryInc/every-marketplace",
+      "install": "npx claude-plugins install @EveryInc/every-marketplace/documentation-generator",
+      "description": "Auto-generate READMEs, API docs, ADRs from code."
+    },
+    {
+      "name": "linear-workflows",
+      "marketplace": "EveryInc/every-marketplace",
+      "install": "npx claude-plugins install @EveryInc/every-marketplace/linear-workflows",
+      "description": "Linear issue triage, sprint planning, dependency mapping."
+    }
+  ]
+}

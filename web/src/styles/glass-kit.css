@@ -1,0 +1,918 @@
+/**
+ * glass-kit.css — the six interaction recipes for the frosted-glass skin.
+ *
+ * `glass.css` owns the *material* (what a pane is made of). This file owns the
+ * *behaviour* of that material: how a highlight travels, how light follows a
+ * cursor, how a module grows in place, how a capsule splits, how a command
+ * palette lands, how a dock magnifies.
+ *
+ * Everything here is keyed on `[data-surface='glass']` for the same reason as
+ * glass.css: the skin is not optional, but the attribute is what tells us the
+ * palette tokens are present. Colours come from `--kc-*` (set on <html> by
+ * main.tsx) so a theme flip repaints all six without touching a component.
+ *
+ * One rule runs through all of it: motion must be *interruptible*. A pill that
+ * is mid-flight when the selection changes again has to retarget from where it
+ * is, not snap home first. That is why every moving part is driven by a CSS
+ * transition on a numeric property rather than a keyframe that owns the
+ * element's position.
+ */
+
+/* --------------------------------------------------------------------------
+ * 0. Local material
+ * ------------------------------------------------------------------------ */
+[data-surface='glass'] {
+  /* The spot that follows the cursor. Daylight: warm white, because the room
+     behind the pane is warm — a cool white spot on a clay-tinted sheet reads
+     as a smudge rather than as light. */
+  --kc-spot: rgb(255 248 238 / 78%);
+  --kc-spot-rim: rgb(255 247 235 / 96%);
+  --kc-dock-gap: 8px;
+}
+
+[data-theme='dark'][data-surface='glass'] {
+  /* Night: a cooled blue, or the spot is just a grey smear on a dark pane. */
+  --kc-spot: rgb(150 190 255 / 20%);
+  --kc-spot-rim: rgb(190 214 255 / 40%);
+}
+
+/* Shared easing. The overshoot curve is the "liquid" one: it arrives a hair
+   past the target and settles, which is what makes a moving highlight read as
+   a body of liquid rather than a div that changed position. */
+[data-surface='glass'] {
+  --kc-ease-liquid: cubic-bezier(0.22, 1.18, 0.36, 1);
+  --kc-ease-out: cubic-bezier(0.22, 0.9, 0.24, 1);
+}
+
+/* --------------------------------------------------------------------------
+ * 1. Liquid highlight — the current menu row.
+ *
+ * A single pill element slides between rows. It is positioned by the hook
+ * (`useLiquidPill`) via inline `top`/`height`, so this rule only supplies the
+ * material and the retarget transition. Rows must carry `.kc-liquid-row` so
+ * they stack above the pill; without that they paint under it and the text
+ * goes milky.
+ * ------------------------------------------------------------------------ */
+[data-surface='glass'] .kc-liquid-pill {
+  position: absolute;
+  z-index: 0;
+  pointer-events: none;
+  border-radius: 10px;
+  /* The pill carries the room now, like the menu's current capsule: a white
+     chip on a clay rail read as a hole punched in the page, and it was the one
+     selection state that ignored the palette. A light copper wash plus a thin
+     accent ring says "this one" in the same language as the menu, and the glow
+     is what stops it looking like a sticker — it should look lit. */
+  background-color: rgb(255 255 255 / 32%);
+  background-image:
+    linear-gradient(
+      100deg,
+      color-mix(in srgb, var(--kc-accent-deco, var(--kc-accent)) 24%, transparent) 0%,
+      color-mix(in srgb, var(--kc-accent-deco, var(--kc-accent)) 10%, transparent) 74%,
+      transparent 100%
+    ),
+    linear-gradient(180deg, rgb(255 255 255 / 26%), rgb(255 255 255 / 0%) 74%),
+    var(--kc-spill);
+  border: 1px solid color-mix(in srgb, var(--kc-accent-deco, var(--kc-accent)) 34%, var(--kc-edge));
+  box-shadow:
+    0 0 0 1px rgb(120 72 42 / 6%),
+    0 8px 22px rgb(64 34 16 / 12%),
+    /* The fluorescent whisper: wide, low-alpha, no hard edge. A tight bright
+       ring would read as a focus outline; this reads as light escaping. */
+    0 0 22px -6px color-mix(in srgb, var(--kc-accent-deco, var(--kc-accent)) 46%, transparent),
+    inset 0 1px 0 rgb(255 255 255 / 78%);
+  backdrop-filter: blur(14px) saturate(180%);
+  -webkit-backdrop-filter: blur(14px) saturate(180%);
+  /* Interruptible: if the selection changes mid-flight the pill retargets from
+     wherever it is, because `top`/`height` are transitions, not keyframes. */
+  transition:
+    top 380ms var(--kc-ease-liquid),
+    height 380ms var(--kc-ease-liquid),
+    opacity 200ms ease,
+    background-color 200ms ease,
+    border-color 200ms ease,
+    box-shadow 260ms ease;
+}
+
+[data-theme='dark'][data-surface='glass'] .kc-liquid-pill {
+  background-color: rgb(255 255 255 / 10%);
+  /* No `--kc-spill` at night: the spill is a daylight leak, and over a dark
+     rail it lit the pill's right end to a pale grey — the selected row looked
+     half bleached. The copper gradient alone carries the selection here. */
+  background-image:
+    linear-gradient(
+      100deg,
+      color-mix(in srgb, var(--kc-accent-deco, var(--kc-accent)) 26%, transparent) 0%,
+      color-mix(in srgb, var(--kc-accent-deco, var(--kc-accent)) 12%, transparent) 78%,
+      color-mix(in srgb, var(--kc-accent-deco, var(--kc-accent)) 5%, transparent) 100%
+    ),
+    linear-gradient(180deg, rgb(255 255 255 / 10%), rgb(255 255 255 / 0%) 74%);
+  border-color: color-mix(in srgb, var(--kc-accent-deco, var(--kc-accent)) 38%, transparent);
+  box-shadow:
+    0 0 0 1px rgb(255 255 255 / 8%),
+    0 10px 26px rgb(0 0 0 / 40%),
+    0 0 26px -6px color-mix(in srgb, var(--kc-accent-deco, var(--kc-accent)) 50%, transparent),
+    inset 0 1px 0 rgb(255 255 255 / 16%);
+}
+
+[data-surface='glass'] .kc-liquid-pill.is-moving {
+  /* The stretch is applied on top of the moving transition: the body of the
+     pill elongates along its travel axis and springs back as it lands. */
+  animation: kc-liquid-stretch 460ms var(--kc-ease-liquid);
+}
+
+@keyframes kc-liquid-stretch {
+  0%   { transform: scaleY(0.82); }
+  42%  { transform: scaleY(1.14); }
+  72%  { transform: scaleY(0.97); }
+  100% { transform: scaleY(1); }
+}
+
+[data-surface='glass'] .kc-liquid-row {
+  position: relative;
+  z-index: 1;
+}
+
+/* --------------------------------------------------------------------------
+ * 2. Cursor spotlight — a glass card that catches the light.
+ *
+ * The wrapper owns the light so the card inside keeps its own AntD material.
+ * `--kc-mx` / `--kc-my` are written on mousemove (SpotlightCard), `--kc-rx` /
+ * `--kc-ry` drive the tilt.
+ * ------------------------------------------------------------------------ */
+[data-surface='glass'] .kc-spot {
+  position: relative;
+  border-radius: var(--kc-radius, 18px);
+  transition: transform 180ms ease-out;
+  transform: perspective(900px)
+    rotateX(var(--kc-rx, 0deg))
+    rotateY(var(--kc-ry, 0deg));
+  transform-style: preserve-3d;
+}
+
+/* The light itself: a soft radial spot that sits under the card's text but
+   over its fill. `soft-light` keeps small copy readable — a plain white
+   overlay would wash the labels out at the spot's centre. */
+[data-surface='glass'] .kc-spot-light {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 200ms ease;
+  background: radial-gradient(
+    220px circle at var(--kc-mx, 50%) var(--kc-my, 50%),
+    var(--kc-spot) 0%,
+    transparent 68%
+  );
+  /* `screen` adds light instead of mixing paint: on a milky pane `soft-light`
+     was mathematically present and visually invisible. */
+  mix-blend-mode: screen;
+}
+
+[data-surface='glass'] .kc-spot:hover .kc-spot-light,
+[data-surface='glass'] .kc-spot:focus-within .kc-spot-light {
+  opacity: 1;
+}
+
+/* Rim light: only the part of the 1px edge nearest the cursor is lit. The
+   mask keeps a 1px ring and throws away the middle, so a radial gradient
+   becomes a travelling glint on the border rather than a filled blob. */
+[data-surface='glass'] .kc-spot::after {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  z-index: 3;   /* above the card's own content, or the rim is painted under it */
+  border-radius: inherit;
+  padding: 1px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 220ms ease;
+  background: radial-gradient(
+    180px circle at var(--kc-mx, 50%) var(--kc-my, 50%),
+    var(--kc-spot-rim) 0%,
+    transparent 62%
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+}
+
+[data-surface='glass'] .kc-spot:hover::after,
+[data-surface='glass'] .kc-spot:focus-within::after {
+  opacity: 1;
+}
+
+/* The card has to sit above the light, or the glow covers its text. */
+[data-surface='glass'] .kc-spot > *:not(.kc-spot-light) {
+  position: relative;
+  z-index: 1;
+}
+
+/* --------------------------------------------------------------------------
+ * 3. In-place expansion + glass dock.
+ *
+ * The panel is rendered in a portal with `position: fixed` and animated from
+ * the tile's measured rect to the centre. `left/top/width/height` are real
+ * numbers (not a transform) because the panel's content has to reflow to its
+ * final size during the flight — a scaled-up tile would show a blurry,
+ * re-laid-out-on-arrival copy instead of a growing window.
+ * ------------------------------------------------------------------------ */
+[data-surface='glass'] .kc-zoom-grid {
+  transition:
+    opacity 260ms ease,
+    filter 260ms ease,
+    transform 320ms var(--kc-ease-out);
+}
+
+[data-surface='glass'] .kc-zoom-grid.is-dimmed {
+  opacity: 0.3;
+  filter: blur(3px) saturate(0.9);
+  transform: scale(0.985);
+  pointer-events: none;
+}
+
+/* A tile is a small sheet, not a button: same fill, sheen and rim as a card,
+   one step lighter on the shadow so a grid of four does not look like four
+   floating windows. The grid holds the tilt in `Sky`. */
+[data-surface='glass'] .kc-zoom-tile {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  min-height: 152px;
+  padding: 18px;
+  border-radius: 20px;
+  border: 1px solid var(--kc-edge);
+  background-color: var(--kc-lay1);
+  background-image: var(--kc-sheen), var(--kc-spill);
+  box-shadow:
+    /* Outer hairline: on a warm room a 62%-white border is not an edge, it is
+       a slightly lighter nothing. A 1px warm-dark ring is what actually reads
+       as the pane's thickness. */
+    0 0 0 1px rgb(120 72 42 / 10%),
+    0 14px 36px rgb(64 34 16 / 16%),
+    var(--kc-inset);
+  backdrop-filter: blur(26px) saturate(180%);
+  -webkit-backdrop-filter: blur(26px) saturate(180%);
+  color: var(--kc-text);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  transition:
+    transform 200ms var(--kc-ease-out),
+    box-shadow 220ms ease,
+    border-color 180ms ease;
+}
+
+[data-theme='dark'][data-surface='glass'] .kc-zoom-tile {
+  box-shadow:
+    0 0 0 1px rgb(255 255 255 / 8%),
+    0 16px 40px rgb(0 0 0 / 42%),
+    var(--kc-inset);
+}
+
+[data-theme='dark'][data-surface='glass'] .kc-zoom-tile:hover {
+  box-shadow:
+    0 0 0 1px rgb(255 255 255 / 14%),
+    0 24px 56px rgb(0 0 0 / 52%),
+    var(--kc-inset);
+}
+
+[data-surface='glass'] .kc-zoom-tile:hover {
+  transform: translateY(-2px);
+  border-color: var(--kc-edge);
+  box-shadow:
+    0 0 0 1px rgb(120 72 42 / 14%),
+    0 22px 52px rgb(64 34 16 / 22%),
+    var(--kc-inset);
+}
+
+/* The one dark pane. It is a tinted *glass* pane, not a black card: the warm
+   room still shows through the corners, which is what keeps it in the same
+   material family as the three light tiles around it. */
+[data-surface='glass'] .kc-zoom-tile.is-dark {
+  /* The anchor card is the room's own deep colour (`--kc-deep`, the author's
+     #1B1B19 in the clay room, a blue-black in the mist room). Hardcoding the
+     warm brown made every palette carry a terracotta foreign body. */
+  background-color: color-mix(in srgb, var(--kc-deep, #1B1B19) 76%, transparent);
+  background-image:
+    linear-gradient(158deg, rgb(255 255 255 / 13%) 0%, rgb(255 255 255 / 0%) 52%),
+    radial-gradient(120% 120% at 100% 100%,
+      color-mix(in srgb, var(--kc-accent) 30%, transparent) 0%,
+      transparent 62%);
+  border-color: rgb(255 255 255 / 16%);
+  color: rgb(250 248 245 / 96%);
+  box-shadow:
+    0 24px 56px rgb(46 24 14 / 34%),
+    inset 0 1px 0 rgb(255 255 255 / 14%);
+  backdrop-filter: blur(26px) saturate(150%);
+  -webkit-backdrop-filter: blur(26px) saturate(150%);
+}
+
+[data-surface='glass'] .kc-zoom-tile.is-dark .kc-zoom-tile-summary {
+  color: rgb(252 243 235 / 64%);
+}
+
+[data-surface='glass'] .kc-zoom-tile.is-dark .kc-zoom-tile-icon {
+  color: color-mix(in srgb, var(--kc-accent) 55%, white);
+  background-color: rgb(255 255 255 / 10%);
+  border-color: rgb(255 255 255 / 16%);
+}
+
+[data-surface='glass'] .kc-zoom-tile-icon {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 11px;
+  font-size: 17px;
+  color: var(--kc-accent);
+  background-color: color-mix(in srgb, var(--kc-accent) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--kc-accent) 22%, transparent);
+}
+
+[data-surface='glass'] .kc-zoom-tile-title {
+  font-size: 15px;
+  font-weight: 640;
+  letter-spacing: 0.01em;
+}
+
+[data-surface='glass'] .kc-zoom-tile-summary {
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: color-mix(in srgb, var(--kc-text) 66%, transparent);
+}
+
+/* Everything inside the tile sits above the spotlight, which is a child of the
+   tile rather than of the wrapper, so it can be painted between the fill and
+   the text. */
+[data-surface='glass'] .kc-zoom-tile > *:not(.kc-spot-light) {
+  position: relative;
+  z-index: 1;
+}
+
+[data-theme='dark'][data-surface='glass'] .kc-zoom-tile.is-dark {
+  /* On a night room the anchor cannot be "darker than dark": it becomes a
+     warm ember pane instead, same job (one tile the eye lands on first). */
+  background-color: color-mix(in srgb, var(--kc-deep, #1B1B19) 62%, transparent);
+  background-image:
+    linear-gradient(158deg, rgb(255 255 255 / 10%) 0%, rgb(255 255 255 / 0%) 54%),
+    radial-gradient(120% 120% at 100% 100%,
+      color-mix(in srgb, var(--kc-accent) 26%, transparent) 0%,
+      transparent 64%);
+  border-color: rgb(255 255 255 / 14%);
+  color: rgb(252 243 235 / 96%);
+}
+
+[data-surface='glass'] .kc-zoom-close {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 10px;
+  border: 1px solid var(--kc-edge-soft);
+  background: transparent;
+  color: color-mix(in srgb, var(--kc-text) 70%, transparent);
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+[data-surface='glass'] .kc-zoom-close:hover {
+  background-color: var(--kc-item-hover);
+  color: var(--kc-text);
+}
+
+[data-surface='glass'] .kc-zoom-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 1080;
+  background: rgb(12 19 32 / 26%);
+  backdrop-filter: blur(9px) saturate(120%);
+  -webkit-backdrop-filter: blur(9px) saturate(120%);
+  animation: kc-fade-in 180ms ease-out;
+}
+
+[data-surface='glass'] .kc-zoom-panel {
+  position: fixed;
+  z-index: 1081;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  border-radius: 24px;
+  background-color: var(--kc-menu);
+  background-image: var(--kc-sheen), var(--kc-spill);
+  border: 1px solid var(--kc-edge);
+  box-shadow: var(--kc-shadow-menu), var(--kc-inset);
+  backdrop-filter: blur(var(--kc-blur-menu)) saturate(200%);
+  -webkit-backdrop-filter: blur(var(--kc-blur-menu)) saturate(200%);
+  /* The flight itself. `will-change` is set only while moving (see JS) so an
+     idle panel does not hold a compositor layer forever. */
+  transition:
+    left 400ms var(--kc-ease-out),
+    top 400ms var(--kc-ease-out),
+    width 400ms var(--kc-ease-out),
+    height 400ms var(--kc-ease-out);
+}
+
+[data-surface='glass'] .kc-zoom-panel-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 16px 20px 12px;
+  border-bottom: 1px solid var(--kc-edge-soft);
+  flex: 0 0 auto;
+}
+
+[data-surface='glass'] .kc-zoom-panel-body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 16px 20px 24px;
+}
+
+/* Thumbnails are the dock's children; see `.kc-dock`. */
+[data-surface='glass'] .kc-dock {
+  position: fixed;
+  inset-inline-start: 50%;
+  bottom: 20px;
+  transform: translateX(-50%);
+  z-index: 1082;
+  display: flex;
+  align-items: flex-end;
+  gap: var(--kc-dock-gap);
+  padding: 8px 10px;
+  border-radius: 24px;
+  background-color: var(--kc-menu);
+  background-image: var(--kc-sheen), var(--kc-spill);
+  border: 1px solid var(--kc-edge);
+  box-shadow: var(--kc-shadow-menu), var(--kc-inset);
+  backdrop-filter: blur(var(--kc-blur-menu)) saturate(210%);
+  -webkit-backdrop-filter: blur(var(--kc-blur-menu)) saturate(210%);
+  animation: kc-dock-in 260ms var(--kc-ease-liquid);
+}
+
+@keyframes kc-dock-in {
+  from { opacity: 0; transform: translateX(-50%) translateY(14px); }
+  to   { opacity: 1; transform: translateX(-50%) translateY(0); }
+}
+
+[data-surface='glass'] .kc-dock-item {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 14px;
+  background: transparent;
+  color: var(--kc-text);
+  cursor: pointer;
+  transform-origin: bottom center;
+  /* Magnification is `--kc-dock-scale`, written per item on hover. The
+     transform is on the item, the layout is untouched: neighbours grow over
+     each other instead of pushing the bar wider. */
+  transform: scale(var(--kc-dock-scale, 1)) translateY(var(--kc-dock-lift, 0px));
+  transition:
+    transform 220ms var(--kc-ease-liquid),
+    background-color 180ms ease,
+    border-color 180ms ease;
+}
+
+[data-surface='glass'] .kc-dock-item:hover {
+  background-color: var(--kc-item-hover);
+}
+
+[data-surface='glass'] .kc-dock-item.is-active {
+  background-color: var(--kc-item-active);
+  border-color: var(--kc-edge);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 60%);
+}
+
+[data-surface='glass'] .kc-dock-item .kc-dock-dot {
+  position: absolute;
+  bottom: 3px;
+  width: 4px;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--kc-accent);
+  opacity: 0;
+  transition: opacity 160ms ease;
+}
+
+[data-surface='glass'] .kc-dock-item.is-active .kc-dock-dot {
+  opacity: 1;
+}
+
+/* The label is a hint, not a permanent caption: the bar stays icons-only. */
+[data-surface='glass'] .kc-dock-tip {
+  position: absolute;
+  bottom: calc(100% + 10px);
+  inset-inline-start: 50%;
+  transform: translateX(-50%) translateY(4px);
+  padding: 4px 9px;
+  border-radius: 9px;
+  white-space: nowrap;
+  font-size: 12px;
+  color: var(--kc-text);
+  background-color: var(--kc-menu);
+  border: 1px solid var(--kc-edge);
+  backdrop-filter: blur(18px) saturate(180%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 140ms ease, transform 140ms ease;
+}
+
+[data-surface='glass'] .kc-dock-item:hover .kc-dock-tip {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* --------------------------------------------------------------------------
+ * 4. Droplet filter — one capsule splits into its options.
+ * ------------------------------------------------------------------------ */
+[data-surface='glass'] .kc-drop {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+[data-surface='glass'] .kc-drop-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  padding: 0 13px;
+  border-radius: 999px;
+  border: 1px solid var(--kc-edge);
+  background-color: var(--kc-lay2);
+  background-image: linear-gradient(
+    180deg,
+    rgb(255 255 255 / 34%),
+    rgb(255 255 255 / 0%) 74%
+  );
+  backdrop-filter: blur(16px) saturate(170%);
+  -webkit-backdrop-filter: blur(16px) saturate(170%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 58%);
+  color: var(--kc-text);
+  font-size: 13px;
+  cursor: pointer;
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease,
+    transform 160ms var(--kc-ease-liquid);
+}
+
+[data-surface='glass'] .kc-drop-pill:hover {
+  background-color: var(--kc-item-hover);
+}
+
+[data-surface='glass'] .kc-drop-pill:active {
+  transform: scale(0.97);
+}
+
+[data-surface='glass'] .kc-drop-pill.is-current {
+  /* The thing the capsule will split into is already lit, so the click has a
+     visible origin. */
+  border-color: color-mix(in srgb, var(--kc-accent) 46%, var(--kc-edge));
+  background-color: var(--kc-item-active);
+}
+
+[data-surface='glass'] .kc-drop-option {
+  animation: kc-drop-split 280ms var(--kc-ease-liquid) backwards;
+}
+
+[data-surface='glass'] .kc-drop.is-closing .kc-drop-option:not(.is-chosen) {
+  animation: kc-drop-merge 220ms ease-in forwards;
+}
+
+[data-surface='glass'] .kc-drop.is-closing .kc-drop-option.is-chosen {
+  animation: kc-drop-settle 220ms var(--kc-ease-liquid) forwards;
+}
+
+@keyframes kc-drop-split {
+  from { opacity: 0; transform: scale(0.55) translateX(-10px); }
+  to   { opacity: 1; transform: scale(1) translateX(0); }
+}
+
+@keyframes kc-drop-merge {
+  from { opacity: 1; transform: scale(1) translateX(0); }
+  to   { opacity: 0; transform: scale(0.55) translateX(8px); }
+}
+
+@keyframes kc-drop-settle {
+  from { transform: scale(1); }
+  to   { transform: scale(1.06); }
+}
+
+/* --------------------------------------------------------------------------
+ * 5. Rolling number — a count that changes without repainting the page.
+ * ------------------------------------------------------------------------ */
+[data-surface='glass'] .kc-roll {
+  position: relative;
+  display: inline-block;
+  min-width: 1ch;
+  height: 1.2em;
+  overflow: hidden;
+  vertical-align: bottom;
+  font-variant-numeric: tabular-nums;
+}
+
+[data-surface='glass'] .kc-roll-in {
+  display: block;
+  animation: kc-roll-in 280ms var(--kc-ease-out);
+}
+
+[data-surface='glass'] .kc-roll-out {
+  position: absolute;
+  inset: 0;
+  animation: kc-roll-out 280ms ease-in forwards;
+}
+
+@keyframes kc-roll-in {
+  from { transform: translateY(105%); opacity: 0.25; }
+  to   { transform: translateY(0); opacity: 1; }
+}
+
+@keyframes kc-roll-out {
+  from { transform: translateY(0); opacity: 1; }
+  to   { transform: translateY(-105%); opacity: 0; }
+}
+
+/* --------------------------------------------------------------------------
+ * 6. Command palette.
+ *
+ * Not an AntD Modal: the whole point is that the scrim itself is a blurred
+ * pane (the room behind the dialog must visibly defocus), and AntD's mask
+ * animation would fade the blur in after the panel has already landed.
+ * ------------------------------------------------------------------------ */
+[data-surface='glass'] .kc-cmd-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 1300;
+  background: rgb(10 16 27 / 34%);
+  backdrop-filter: blur(10px) saturate(120%);
+  -webkit-backdrop-filter: blur(10px) saturate(120%);
+  animation: kc-fade-in 160ms ease-out;
+}
+
+[data-surface='glass'] .kc-cmd {
+  position: fixed;
+  z-index: 1301;
+  inset-inline-start: 50%;
+  top: 13vh;
+  transform: translateX(-50%);
+  width: min(660px, calc(100vw - 40px));
+  max-height: min(560px, 72vh);
+  display: flex;
+  flex-direction: column;
+  border-radius: 22px;
+  overflow: hidden;
+  background-color: var(--kc-menu);
+  background-image: var(--kc-sheen), var(--kc-spill);
+  border: 1px solid var(--kc-edge);
+  box-shadow: var(--kc-shadow-menu), var(--kc-inset);
+  backdrop-filter: blur(var(--kc-blur-menu)) saturate(210%);
+  -webkit-backdrop-filter: blur(var(--kc-blur-menu)) saturate(210%);
+  animation: kc-cmd-in 200ms var(--kc-ease-liquid);
+}
+
+@keyframes kc-cmd-in {
+  from { opacity: 0; transform: translateX(-50%) translateY(-10px) scale(0.97); }
+  to   { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); }
+}
+
+[data-surface='glass'] .kc-cmd-input-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--kc-edge-soft);
+  flex: 0 0 auto;
+}
+
+[data-surface='glass'] .kc-cmd-input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--kc-text);
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+[data-surface='glass'] .kc-cmd-input::placeholder {
+  color: color-mix(in srgb, var(--kc-text) 45%, transparent);
+}
+
+[data-surface='glass'] .kc-cmd-kbd {
+  font-size: 11px;
+  padding: 2px 6px;
+  border-radius: 6px;
+  border: 1px solid var(--kc-edge);
+  color: color-mix(in srgb, var(--kc-text) 62%, transparent);
+  white-space: nowrap;
+}
+
+[data-surface='glass'] .kc-cmd-list {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 8px;
+}
+
+[data-surface='glass'] .kc-cmd-group {
+  padding: 8px 10px 4px;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--kc-text) 55%, transparent);
+}
+
+[data-surface='glass'] .kc-cmd-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 9px 10px;
+  border: 1px solid transparent;
+  border-radius: 11px;
+  background: transparent;
+  color: var(--kc-text);
+  font-size: 13.5px;
+  text-align: start;
+  cursor: pointer;
+  transition: background-color 120ms ease, border-color 120ms ease;
+}
+
+[data-surface='glass'] .kc-cmd-row.is-active {
+  background-color: var(--kc-item-active);
+  border-color: var(--kc-edge);
+}
+
+[data-surface='glass'] .kc-cmd-row mark {
+  background: color-mix(in srgb, var(--kc-accent) 26%, transparent);
+  color: inherit;
+  border-radius: 4px;
+  padding: 0 1px;
+}
+
+[data-surface='glass'] .kc-cmd-empty {
+  padding: 28px 12px;
+  text-align: center;
+  font-size: 13px;
+  color: color-mix(in srgb, var(--kc-text) 60%, transparent);
+}
+
+[data-surface='glass'] .kc-cmd-foot {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 8px 16px;
+  border-top: 1px solid var(--kc-edge-soft);
+  font-size: 11.5px;
+  color: color-mix(in srgb, var(--kc-text) 55%, transparent);
+  flex: 0 0 auto;
+}
+
+/* Topbar affordance that advertises the shortcut. */
+[data-surface='glass'] .kc-cmd-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 9px;
+  border-radius: 9px;
+  border: 1px solid var(--kc-edge-soft);
+  background-color: var(--kc-lay2);
+  color: color-mix(in srgb, var(--kc-text) 62%, transparent);
+  font-size: 12px;
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+[data-surface='glass'] .kc-cmd-hint:hover {
+  background-color: var(--kc-item-hover);
+  color: var(--kc-text);
+}
+
+@keyframes kc-fade-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+/* --------------------------------------------------------------------------
+ * 7. Reduced motion: the interactions stay, the theatre goes.
+ *    Nothing here is load-bearing for comprehension, so every flight becomes
+ *    an instant swap and every magnification stays at its resting size.
+ * ------------------------------------------------------------------------ */
+@media (prefers-reduced-motion: reduce) {
+  [data-surface='glass'] .kc-liquid-pill,
+  [data-surface='glass'] .kc-zoom-panel,
+  [data-surface='glass'] .kc-dock-item,
+  [data-surface='glass'] .kc-spot {
+    transition-duration: 1ms;
+  }
+
+  [data-surface='glass'] .kc-liquid-pill.is-moving,
+  [data-surface='glass'] .kc-drop-option,
+  [data-surface='glass'] .kc-cmd,
+  [data-surface='glass'] .kc-dock,
+  [data-surface='glass'] .kc-roll-in,
+  [data-surface='glass'] .kc-roll-out {
+    animation: none;
+  }
+
+  [data-surface='glass'] .kc-spot {
+    transform: none;
+  }
+}
+
+/* --------------------------------------------------------------------------
+ * 8b. The rail dock — the same glass bar, seated in the sidebar's foot.
+ *
+ * The reference's sixth interaction is a floating bar of icons; the app's main
+ * navigation lives at the bottom of the left rail, so the bar is seated there
+ * instead of floating over the page (a page-floating bar would cover the
+ * composer on every route). Everything else is the same: icons only, the
+ * hovered glyph grows, its neighbours follow, the name floats above.
+ * ------------------------------------------------------------------------ */
+[data-surface='glass'] .kc-dock.is-rail {
+  position: relative;
+  inset-inline-start: auto;
+  bottom: auto;
+  transform: none;
+  z-index: 1;
+  width: 100%;
+  box-sizing: border-box;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 8px;
+  border-radius: 18px;
+  /* A rail dock sits *on* the page, not floating over it, so it needs the two
+     things a floating bar gets for free: a bright top rim (the edge catching
+     the room light) and a shade pooled along the inside of the bottom edge.
+     Without that lip it reads as a white sticker rather than a slab of glass. */
+  box-shadow:
+    var(--kc-shadow-menu),
+    0 8px 18px -10px color-mix(in srgb, var(--kc-deep, #1b1b19) 34%, transparent),
+    inset 0 1px 0 rgb(255 255 255 / 66%),
+    inset 0 -10px 16px -12px color-mix(in srgb, var(--kc-deep, #1b1b19) 26%, transparent);
+  animation: kc-rail-dock-in 220ms var(--kc-ease-liquid);
+}
+
+@keyframes kc-rail-dock-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+[data-surface='glass'] .kc-dock.is-rail .kc-dock-item {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+}
+
+/* A dock marks what is open — that is the whole convention. The menu, the
+   background sheet and the voice panel each light their own icon with the
+   room's copper while they are up, so the bar can be read at a glance. */
+[data-surface='glass'] .kc-dock.is-rail .kc-dock-item.is-open {
+  background-image: linear-gradient(
+    165deg,
+    color-mix(in srgb, var(--kc-accent-deco, var(--kc-accent)) 30%, transparent) 0%,
+    color-mix(in srgb, var(--kc-accent-deco, var(--kc-accent)) 9%, transparent) 100%
+  );
+  background-color: transparent;
+  border-color: color-mix(in srgb, var(--kc-accent-deco, var(--kc-accent)) 38%, transparent);
+  color: var(--kc-text);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 55%),
+    /* Same whisper as the menu capsule, one size smaller. */
+    0 0 16px -4px color-mix(in srgb, var(--kc-accent-deco, var(--kc-accent)) 55%, transparent);
+}
+
+[data-surface='glass'] .kc-dock-glyph {
+  display: grid;
+  place-items: center;
+  font-size: 17px;
+  line-height: 1;
+}
+
+/* A rail dock has no room for a 4px dot under every glyph at this size; the
+   hovered state is carried by the fill and the scale instead. */
+
+@media (prefers-reduced-motion: reduce) {
+  [data-surface='glass'] .kc-dock.is-rail {
+    animation: none;
+  }
+}

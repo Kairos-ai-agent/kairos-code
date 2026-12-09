@@ -1,0 +1,11 @@
+{
+  "current": "v1.0.0",
+  "history": [
+    {
+      "version": "v1.0.0",
+      "date": "2026-11-19",
+      "note": "migrated verbatim from inline SYSTEM_PROMPT",
+      "eval_baseline": null
+    }
+  ]
+}

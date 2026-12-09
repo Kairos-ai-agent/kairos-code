@@ -142,7 +142,7 @@ of failing at startup.
 | Windows 10 / 11, Server 2016+ | Native WebView2 window with tray icon | Closing it minimises to the tray; the session keeps running. |
 | **Windows 8.1 / Server 2012 R2** | **Chromium app window** | NT 6.3 tops out at WebView2 Runtime 109 (EOL) and does not ship .NET 4.6.2, so the launcher skips the native window by design. Edge 109 or Chrome 109+ is enough. |
 | Windows 7 / Server 2008 R2 | Not supported by the bundled binary | Python 3.11 supports Windows 8.1 and newer; a Win7 build would need a Python 3.8 toolchain this project does not ship. |
-| Linux / macOS | Default browser window | Same server and UI; per-platform builds in Releases, Docker image for anything without a desktop. |
+| Linux / macOS | Default browser window | Same server and UI; per-platform builds in Releases. No desktop at all: build the image from the checkout (below). |
 
 Server 2012 R2 is still racked in a lot of places — and it is exactly where
 "just install the latest agent CLI" stops working. Here it does not: point
@@ -261,14 +261,11 @@ From a checkout — nothing has to be published first:
 docker compose up --build      # http://127.0.0.1:8900
 ```
 
-When a tag is cut, the release workflow builds this same image, smoke-tests it by
-running the server and curling `/api/health` and the bundled UI, and pushes it to
-ghcr.io, so released tags are also runnable straight from the registry:
-
-```bash
-docker run --rm -p 8900:8900 -v "$PWD/data:/data" \
-  ghcr.io/kairos-ai-agent/kairos-code:latest
-```
+The release workflow builds this same image and smoke-tests it by running the
+server and curling `/api/health` and the bundled UI. **v0.1.0 publishes no
+registry image**: the push to ghcr.io was refused by the registry (write
+permission), so `ghcr.io/kairos-ai-agent/kairos-code:latest` does not exist yet.
+Build from the checkout until that is resolved.
 
 State (SQLite, settings, ledger) lives in `./data`, which compose mounts as a
 volume. The image binds to loopback by default — see [SECURITY.md](SECURITY.md)
@@ -312,8 +309,8 @@ instead. On macOS, and for package/source installs, it only notifies:
 pipx upgrade kairos-code      # or: pip install -U kairos-code
 # source checkout
 git pull && pip install -e ".[dev]"
-# docker
-docker compose pull && docker compose up -d
+# docker (no registry image yet — rebuild from the checkout)
+docker compose build && docker compose up -d
 ```
 
 Nothing is downloaded on startup, ever; the check is one cached lookup and the

@@ -6,6 +6,11 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+> 首个公开发布 `v0.1.0`（2026-12-09）对应的是**本段**内容，不是下方历史中同名的
+> `[0.1.0] - 2026-12-01` 段——那是开源之前的内部版本号，开源时版本号重置为 0.1.0。
+> 三平台独立二进制、wheel/sdist 与校验和见
+> [Releases](https://github.com/Kairos-ai-agent/kairos-code/releases/tag/v0.1.0)。
+
 ### Changed
 
 - **终端守卫：工作区位于受保护树内时，工作区内的删除不再被误拒。** POSIX 上工作区

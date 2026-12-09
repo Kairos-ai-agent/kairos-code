@@ -268,7 +268,14 @@ jobs:
       - name: Combine and report coverage
         # No fail-under gate and no codecov upload: the report only
         # shows what is missing (see [tool.coverage] in pyproject.toml).
+        # A run with no shard artifacts (a shard that could not save its
+        # .coverage, e.g. its coverage plugin was unavailable) must not turn
+        # an informational report into a red build — say so and move on.
         run: |
+          if ! ls .coverage.* >/dev/null 2>&1; then
+            echo "no coverage shards were uploaded; skipping the report"
+            exit 0
+          fi
           coverage combine
           coverage report
           coverage xml

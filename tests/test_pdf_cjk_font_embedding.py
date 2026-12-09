@@ -46,6 +46,7 @@ from __future__ import annotations
 
 import asyncio
 import hashlib
+import os
 import re
 import zlib
 from pathlib import Path
@@ -55,6 +56,12 @@ import pytest
 from kairos import data_guard, docgen
 from kairos.docgen import PDFFontUnavailableError, write_pdf
 from kairos.skeleton.general_tools import general_tools
+
+# These tests assert on the Windows font set by name (``msyh.ttc``) and on the
+# bytes of the embedded subset; another platform's font tree cannot satisfy
+# them, and pretending otherwise would be a skip disguised as a pass.
+pytestmark = pytest.mark.skipif(
+    os.name != "nt", reason="asserts on the Windows CJK font set (msyh.ttc)")
 
 # ---------------------------------------------------------------------------
 # a standard-library PDF text reader (the verification, not the writer)

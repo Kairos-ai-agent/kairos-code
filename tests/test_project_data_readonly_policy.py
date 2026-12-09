@@ -30,6 +30,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import os
 import re
 import sqlite3
 import zipfile
@@ -504,6 +505,8 @@ def test_make_document_writes_md_pdf_and_xlsx_from_inline_rows(
         assert (project_root / f"inline.{fmt}").stat().st_size > 0
 
 
+@pytest.mark.skipif(
+    os.name != "nt", reason="needs the Windows CJK font set to embed a font")
 def test_a_cjk_pdf_embeds_a_real_font_instead_of_replacing_characters(
         policy_home, project_root):
     """CJK in a PDF is now *drawn*, and the text layer can be read back.

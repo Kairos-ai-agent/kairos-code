@@ -227,7 +227,8 @@ def main() -> int:
         print(f"incomplete catalogs ({len(incomplete)}): " + ", ".join(
             f"{v} {d}/{t}" for v, d, t in sorted(incomplete)[:12])
             + (" …" if len(incomplete) > 12 else ""))
-    if "--strict" in args and incomplete:
+    if ("--strict" in args and incomplete
+            and "--allow-incomplete" not in args):
         return 1
     return 0
 

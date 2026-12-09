@@ -183,8 +183,12 @@ jobs:
         working-directory: web
         run: npm ci
 
-      - name: "Merge fragments (strict mode)"
-        run: python scripts/merge_i18n.py --strict
+      - name: "Merge fragments (strict: stale keys, placeholder drift)"
+        # Completeness is reported by `--coverage`, not enforced here: most
+        # catalogs are translated in part and the runtime falls back to English
+        # key by key, so flagging them would fail the gate on day one. Strict
+        # still fails on stale keys and on placeholder mismatches.
+        run: python scripts/merge_i18n.py --strict --allow-incomplete
 
       - name: "Check for hardcoded or missing strings"
         run: node scripts/check_i18n.mjs

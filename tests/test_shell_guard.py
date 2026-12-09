@@ -131,7 +131,10 @@ def test_ordinary_commands_are_allowed(command):
 def test_temp_directory_cleanup_is_not_a_home_tree_wipe():
     """``%TEMP%`` lives under the home tree; cleaning it is not destroying it."""
     assert check(f"rm -rf {TMP / 'kairos-scratch-probe'}", cwd=WS).allowed
-    assert check("rm -rf %TEMP%/kairos-scratch", cwd=WS).allowed
+    if os.name == "nt":
+        # ``%TEMP%`` is a Windows spelling; on POSIX an unexpanded ``%VAR%``
+        # is (correctly) refused as an unprovable target.
+        assert check("rm -rf %TEMP%/kairos-scratch", cwd=WS).allowed
 
 
 def test_a_workspace_under_the_home_tree_still_allows_in_project_cleanup(
@@ -168,6 +171,7 @@ def test_home_tree_still_refused_while_temp_is_allowed():
     assert not check(f"rm -rf {home / 'Documents'}", cwd=WS).allowed
 
 
+@pytest.mark.skipif(os.name != "nt", reason="drive roots only exist on Windows")
 def test_the_drive_root_is_refused_whatever_the_drive_letter():
     drive = os.environ.get("SystemDrive", "C:")
     assert not check(f"rm -rf {drive}/", cwd=WS).allowed

@@ -187,6 +187,12 @@ select = ["E", "F", "I", "N", "W", "UP"]
 # ---------------------------------------------------------------------------
 [tool.mypy]
 python_version = "3.11"
+# The Windows surface (ctypes.WinDLL / windll / get_last_error, Job Objects) is
+# imported unconditionally at type-check time, so the default (Linux) platform
+# reports every one of them as a missing attribute on the CI runner. The tree
+# has no POSIX-only ctypes/OS API, so checking against the win32 stubs is the
+# honest setting rather than sprinkling ignores over correct code.
+platform = "win32"
 ignore_missing_imports = true
 warn_unused_ignores = false
 show_error_codes = true
